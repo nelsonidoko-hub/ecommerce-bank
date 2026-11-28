@@ -11,7 +11,7 @@ import {
 import ThemePreview from '../../components/ThemePreview'
 import TemplateCard from '../components/TemplateCard'
 import { TEMPLATE_LIST } from '../../utils/themes'
-import { useAllTemplates } from '../usePlatformData'
+import { useAllTemplates, previewTheme } from '../usePlatformData'
 import { PLATFORM_NAME } from '../../utils/storeContext'
 import { usePlans, useDemos, naira } from '../usePlatformData'
 
@@ -48,8 +48,12 @@ function planFeatures(plan, trialDays) {
 function Landing() {
   const plans = usePlans()
   const demos = useDemos()
-  const templateCount = useAllTemplates().length
-  const showcase = TEMPLATE_LIST.filter((t) => ['fresh', 'glow', 'tech', 'catalog'].includes(t.id))
+  // The same templates as the Templates page, with any edits and photos made
+  // in the Template Studio
+  const templates = useAllTemplates()
+  const templateCount = templates.length
+  const byId = (id) => templates.find((t) => t.id === id) || TEMPLATE_LIST.find((t) => t.id === id)
+  const showcase = ['fresh', 'glow', 'tech', 'catalog'].map(byId).filter(Boolean)
 
   return (
     <>
@@ -76,10 +80,10 @@ function Landing() {
         </div>
         <div className="relative mx-auto w-full max-w-md">
           <div className="rotate-2 overflow-hidden rounded-2xl border border-slate-200 shadow-xl">
-            <ThemePreview theme={{ template: 'fresh' }} />
+            <ThemePreview theme={previewTheme(byId('fresh'))} />
           </div>
           <div className="absolute -bottom-8 -left-6 hidden w-56 -rotate-3 overflow-hidden rounded-xl border border-slate-200 shadow-lg sm:block">
-            <ThemePreview theme={{ template: 'glow' }} compact />
+            <ThemePreview theme={previewTheme(byId('glow'))} compact />
           </div>
         </div>
       </section>
