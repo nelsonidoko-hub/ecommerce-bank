@@ -229,8 +229,8 @@ function Navbar({ variant = 'standard' }) {
     <nav
       className={
         showTransparent
-          ? 'absolute top-0 left-0 w-full z-50 text-white bg-transparent'
-          : 'fixed top-0 left-0 w-full bg-white z-50 text-gray-800 shadow-md'
+          ? 'absolute top-[var(--sf-announce,0px)] left-0 w-full z-50 text-white bg-transparent'
+          : 'fixed top-[var(--sf-announce,0px)] left-0 w-full bg-white z-50 text-gray-800 shadow-md'
       }
     >
       {/* Desktop layout: one of the menu styles (storefront/parts.js) */}
@@ -311,7 +311,7 @@ function Navbar({ variant = 'standard' }) {
         className={
           showTransparent
             ? 'flex lg:hidden items-center justify-between px-4 py-3 absolute top-0 left-0 w-full bg-transparent'
-            : 'flex lg:hidden items-center justify-between px-4 py-3 fixed top-0 left-0 w-full bg-white shadow-sm z-50'
+            : 'flex lg:hidden items-center justify-between px-4 py-3 fixed top-[var(--sf-announce,0px)] left-0 w-full bg-white shadow-sm z-50'
         }
       >
         <button

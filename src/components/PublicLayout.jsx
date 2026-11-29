@@ -18,13 +18,17 @@ function PublicLayout() {
   const PackNav = packComponent('nav', layout.nav)
   const { settings } = useSettings()
 
+    // While the announcement bar shows, the menu bar sits below it, not under it
+  const announcing = Boolean(settings?.announcement?.enabled && settings?.announcement?.text)
+  const wrapperStyle = announcing ? { ...style, '--sf-announce': '2.25rem' } : style
+
   // The browser tab shows the shop's own name
   useEffect(() => {
     if (settings?.storeName) document.title = settings.storeName
   }, [settings?.storeName])
 
   return (
-    <div className={`${className} min-h-screen`} style={style}>
+    <div className={`${className} min-h-screen`} style={wrapperStyle}>
       {/* Visitors see "opening soon" while the shop isn't live; its owner sees a preview */}
       <StoreGate>
         <AnnouncementBar />
