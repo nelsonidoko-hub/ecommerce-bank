@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/sitemap-pages.xml", "destination": "/api/sitemap?part=pages" },
     { "source": "/robots.txt", "destination": "/api/robots" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
