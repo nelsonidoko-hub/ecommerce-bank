@@ -1,43 +1,43 @@
 import { Link } from 'react-router-dom'
 import {
-  CreditCardIcon,
-  DevicePhoneMobileIcon,
-  TruckIcon,
-  TagIcon,
-  GlobeAltIcon,
-  EnvelopeIcon,
+  CalendarDaysIcon,
+  ChatBubbleLeftRightIcon,
   CheckIcon,
+  CreditCardIcon,
+  EnvelopeIcon,
 } from '@heroicons/react/24/outline'
 import ThemePreview from '../../components/ThemePreview'
 import TemplateCard from '../components/TemplateCard'
 import { TEMPLATE_LIST } from '../../utils/themes'
-import { useAllTemplates, previewTheme } from '../usePlatformData'
-import { PLATFORM_NAME } from '../../utils/storeContext'
-import { usePlans, useDemos, naira } from '../usePlatformData'
+import { useAllTemplates, previewTheme, usePlans, useDemos, naira } from '../usePlatformData'
+import { PLATFORM_NAME, PLATFORM_DOMAIN } from '../../utils/storeContext'
+import { BrandMark } from '../PlatformLayout'
 
-const STEPS = [
-  ['Pick a design', 'Choose from ready-made templates for fashion, food, beauty, gadgets, kids and more.'],
-  ['Make it yours', 'Add your logo, products and prices. Change colours and fonts. Your shop comes with sample products so you can see how it looks.'],
-  ['Start selling', 'Connect Paystack, or start with bank transfer or pay on delivery, and publish. Customers pay you directly.'],
+// The kinds of business the platform is for (each a soft colour of its own)
+const FOR = [
+  ['Fashion', 'bg-orange-100 text-orange-900'],
+  ['Food and drinks', 'bg-amber-100 text-amber-900'],
+  ['Beauty and salons', 'bg-pink-100 text-pink-900'],
+  ['Gadgets', 'bg-indigo-100 text-indigo-900'],
+  ['Home and furniture', 'bg-green-100 text-green-900'],
+  ['Services and bookings', 'bg-slate-100 text-slate-800'],
 ]
 
-const FEATURES = [
-  [CreditCardIcon, 'Paid straight to you', "Customers pay through your own Paystack account. We never touch your money."],
-  [DevicePhoneMobileIcon, 'Made for phones', 'Most of your customers shop on their phones. Every template is built for that first.'],
-  [TruckIcon, 'Orders and delivery', 'Track every order, mark it shipped or ready for pickup, and customers get an email each step.'],
-  [TagIcon, 'Discount codes', 'Run promotions with percentage or fixed-amount codes, limits and expiry dates.'],
-  [GlobeAltIcon, 'Your own address', 'Every shop gets its own web address to share. On Pro, use your own .com.'],
-  [EnvelopeIcon, 'Emails sent for you', 'Order confirmations, status updates and password resets go out in your shop’s name.'],
+const STEPS = [
+  ['Name your shop', `You get your own link straight away: yourshop.${PLATFORM_DOMAIN || 'ehistore.com'}`, 'text-indigo-700'],
+  ['Make it yours', 'Pick a template, add products and photos, set your colours. Keep the sample products while you set up.', 'text-coral'],
+  ['Share and get paid', 'Connect Paystack, or start with bank transfer, publish, and post your link everywhere.', 'text-amber-600'],
 ]
 
 // What each plan includes, worded for merchants
 function planFeatures(plan, trialDays) {
   return [
-    'All templates',
+    'All templates and the drag-and-drop builder',
     plan.productLimit ? `Up to ${plan.productLimit} products` : 'Unlimited products',
+    'Paystack payments to your own account',
+    'Bookings and a newsletter',
     'Orders, customers and discount codes',
-    'Paystack payments to your account',
-    plan.customDomain ? 'Use your own .com address' : 'Your own shop address',
+    plan.customDomain ? 'Use your own .com address' : 'Your own shop link',
     plan.staffAccounts ? 'Staff accounts' : null,
     plan.ownTemplates ? 'Save your own designs' : null,
     plan.poweredBy ? `Small “Powered by ${PLATFORM_NAME}” line` : `No ${PLATFORM_NAME} branding`,
@@ -45,78 +45,148 @@ function planFeatures(plan, trialDays) {
   ].filter(Boolean)
 }
 
+function Tick() {
+  return <CheckIcon className="h-5 w-5 shrink-0" />
+}
+
 function Landing() {
   const plans = usePlans()
   const demos = useDemos()
-  // The same templates as the Templates page, with any edits and photos made
-  // in the Template Studio
+  // The same templates as the Templates page, with any Template Studio edits
   const templates = useAllTemplates()
   const templateCount = templates.length
   const byId = (id) => templates.find((t) => t.id === id) || TEMPLATE_LIST.find((t) => t.id === id)
-  const showcase = ['fresh', 'glow', 'tech', 'catalog'].map(byId).filter(Boolean)
+  const showcase = ['furnish', 'bloom', 'fresh'].map(byId).filter(Boolean)
+  const hero = byId('fresh') || templates[0]
+  const phone = byId('glow') || templates[1]
+  const domain = PLATFORM_DOMAIN || 'ehistore.com'
 
   return (
-    <>
-      {/* Hero */}
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 md:grid-cols-2 md:pt-20">
-        <div>
-          <p className="mb-4 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-            Free to build. Pay only when you go live.
+    <div className="font-ui text-ink">
+      {/* Hero: the promise over a stage of real template previews */}
+      <section className="overflow-hidden bg-violet-50">
+        <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pt-14 text-center sm:px-6 md:pt-20">
+          <p className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-4 py-1.5 text-xs font-semibold text-indigo-700 sm:text-sm">
+            <span className="h-2 w-2 rounded-full bg-coral" />
+            Sell, take bookings and get paid, all in one link
           </p>
-          <h1 className="font-poppins text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
-            Your online shop, ready today.
+          <h1 className="mt-6 max-w-4xl font-brand text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
+            Your shop, open <span className="text-indigo-700">24/7.</span> Set up in minutes.
           </h1>
-          <p className="mt-5 text-lg text-slate-600">
-            Pick a design, add your products and start selling with Paystack. No coding, no developer, no waiting.
+          <p className="mt-6 max-w-2xl text-lg text-slate-600 sm:text-xl">
+            Pick a template, add your products and share your link on WhatsApp and Instagram. Customers pay with Paystack while you sleep.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/signup" className="rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700">
-              Start your shop free
+          <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Link to="/signup" className="rounded-xl bg-indigo-700 px-8 py-4 text-lg font-semibold text-white hover:bg-indigo-800">
+              Start free
             </Link>
-            <Link to="/templates" className="rounded-lg border border-slate-300 px-6 py-3 font-semibold text-slate-800 hover:bg-slate-50">
-              See templates
+            <Link to="/templates" className="rounded-xl border border-slate-300 bg-white px-8 py-4 text-lg font-semibold text-ink hover:bg-slate-50">
+              Browse templates
             </Link>
           </div>
-        </div>
-        <div className="relative mx-auto w-full max-w-md">
-          <div className="rotate-2 overflow-hidden rounded-2xl border border-slate-200 shadow-xl">
-            <ThemePreview theme={previewTheme(byId('fresh'))} />
-          </div>
-          <div className="absolute -bottom-8 -left-6 hidden w-56 -rotate-3 overflow-hidden rounded-xl border border-slate-200 shadow-lg sm:block">
-            <ThemePreview theme={previewTheme(byId('glow'))} compact />
+          <p className="mt-4 text-sm text-slate-500">
+            Free to build · {plans?.trialDays ? `${plans.trialDays}-day free trial` : 'Free trial'} · Cancel any time
+          </p>
+
+          {/* The stage */}
+          <div className="relative mt-12 w-full max-w-5xl">
+            <div className="mx-auto overflow-hidden rounded-t-2xl border border-b-0 border-violet-200 bg-white text-left shadow-[0_-10px_60px_-20px_rgba(67,56,202,0.35)] md:mx-24">
+              <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
+                <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-200" />
+                <span className="h-2.5 w-2.5 rounded-full bg-green-200" />
+                <span className="ml-3 truncate rounded-md bg-slate-100 px-3 py-1 text-xs text-slate-600">yourshop.{domain}</span>
+              </div>
+              <div className="pointer-events-none max-h-[380px] overflow-hidden">{hero && <ThemePreview theme={previewTheme(hero)} />}</div>
+            </div>
+            {phone && (
+              <div className="absolute -bottom-2 left-0 hidden w-48 rounded-[30px] bg-ink p-2 shadow-2xl md:block">
+                <div className="pointer-events-none overflow-hidden rounded-[23px] bg-white text-left">
+                  <ThemePreview theme={previewTheme(phone)} compact />
+                </div>
+              </div>
+            )}
+            <div className="absolute right-0 top-12 hidden items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left shadow-xl md:flex">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 text-green-700"><Tick /></span>
+              <span>
+                <strong className="block text-sm">Payment received</strong>
+                <span className="text-sm text-slate-600">₦28,000 · Paystack</span>
+              </span>
+            </div>
+            <div className="absolute right-8 top-44 hidden rounded-2xl bg-ink p-3.5 text-left text-white shadow-xl md:block">
+              <span className="text-xs text-indigo-200">New booking</span>
+              <strong className="block text-sm">Fitting · Sat 11:00 AM</strong>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="bg-slate-50 py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2 className="text-center font-poppins text-3xl font-bold text-slate-900">Three steps to your first sale</h2>
-          <ol className="mt-10 grid gap-6 md:grid-cols-3">
-            {STEPS.map(([title, text], i) => (
-              <li key={title} className="rounded-2xl bg-white p-6 shadow-sm">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">{i + 1}</span>
-                <h3 className="mt-4 font-poppins text-lg font-semibold text-slate-900">{title}</h3>
-                <p className="mt-2 text-slate-600">{text}</p>
-              </li>
-            ))}
-          </ol>
+      {/* Who it's for */}
+      <section className="mx-auto max-w-6xl px-4 pt-16 text-center sm:px-6">
+        <p className="text-sm font-semibold uppercase tracking-widest text-slate-500">Built for every kind of Nigerian business</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          {FOR.map(([label, colour]) => (
+            <span key={label} className={`rounded-full px-5 py-3 text-sm font-semibold ${colour}`}>{label}</span>
+          ))}
+        </div>
+      </section>
+
+      {/* Features: a mosaic of tiles */}
+      <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
+        <h2 className="max-w-3xl font-brand text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">
+          More than a shop. A whole business in one link.
+        </h2>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <div className="flex flex-col gap-6 rounded-3xl bg-indigo-700 p-8 text-white sm:flex-row md:col-span-2">
+            <div className="flex-1">
+              <h3 className="font-brand text-3xl font-extrabold tracking-tight">Drag, drop, done</h3>
+              <p className="mt-3 text-indigo-100">
+                {templateCount} templates and a builder that works like moving cards around. Change words, colours, sliders and sections, and watch it update live.
+              </p>
+            </div>
+            <div aria-hidden="true" className="flex flex-1 flex-col gap-2 rounded-2xl bg-white p-3.5 text-sm text-ink">
+              <span className="rounded-lg border border-slate-200 px-3 py-2.5">⋮⋮&nbsp; Hero banner</span>
+              <span className="rounded-lg border-2 border-indigo-700 bg-violet-50 px-3 py-2.5">⋮⋮&nbsp; Best sellers slider</span>
+              <span className="rounded-lg border border-slate-200 px-3 py-2.5">⋮⋮&nbsp; Book an appointment</span>
+              <span className="rounded-lg border border-dashed border-slate-300 px-3 py-2.5 font-semibold text-indigo-700">+ Add a section</span>
+            </div>
+          </div>
+          <div className="rounded-3xl bg-ink p-8 text-white">
+            <CreditCardIcon className="h-9 w-9 text-sun" />
+            <h3 className="mt-3 font-brand text-2xl font-extrabold tracking-tight">Paid with Paystack</h3>
+            <p className="mt-2 text-slate-300">Card, transfer and USSD go straight into your own account. Bank transfer works too.</p>
+          </div>
+          <div className="rounded-3xl bg-orange-50 p-8">
+            <CalendarDaysIcon className="h-9 w-9 text-orange-700" />
+            <h3 className="mt-3 font-brand text-2xl font-extrabold tracking-tight">Bookings</h3>
+            <p className="mt-2 text-slate-600">Nail fixes, haircuts, tables, fittings, classes. Customers pick a free time, you confirm.</p>
+          </div>
+          <div className="rounded-3xl bg-yellow-50 p-8">
+            <EnvelopeIcon className="h-9 w-9 text-yellow-700" />
+            <h3 className="mt-3 font-brand text-2xl font-extrabold tracking-tight">Newsletter</h3>
+            <p className="mt-2 text-slate-600">Collect emails on your shop. Send new arrivals and offers in a few clicks.</p>
+          </div>
+          <div className="rounded-3xl bg-green-50 p-8">
+            <ChatBubbleLeftRightIcon className="h-9 w-9 text-green-700" />
+            <h3 className="mt-3 font-brand text-2xl font-extrabold tracking-tight">WhatsApp and Google</h3>
+            <p className="mt-2 text-slate-600">A chat button on every page, and every product listed on Google search.</p>
+          </div>
         </div>
       </section>
 
       {/* Templates */}
-      <section className="py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-poppins text-3xl font-bold text-slate-900">A design for every kind of shop</h2>
-              <p className="mt-2 text-slate-600">{templateCount} templates, each fully yours to change.</p>
+      <section className="bg-ink text-white">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="max-w-2xl">
+              <h2 className="font-brand text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">Start from a shop that already looks good</h2>
+              <p className="mt-3 text-lg text-slate-300">Each template comes with sample products and photos. Keep them while you set up.</p>
             </div>
-            <Link to="/templates" className="font-semibold text-emerald-700 hover:underline">
-              See all {templateCount} templates →
+            <Link to="/templates" className="rounded-xl bg-white px-6 py-3.5 font-semibold text-ink hover:bg-slate-100">
+              See all {templateCount} templates
             </Link>
           </div>
-          <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {showcase.map((t) => (
               <TemplateCard key={t.id} template={t} demoUrl={demos[t.id]} startTo={`/signup?template=${t.id}`} />
             ))}
@@ -124,73 +194,98 @@ function Landing() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="bg-slate-900 py-16 text-white">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2 className="font-poppins text-3xl font-bold">Everything a Nigerian shop needs</h2>
-          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(([Icon, title, text]) => (
-              <div key={title}>
-                <Icon className="h-7 w-7 text-emerald-400" />
-                <h3 className="mt-3 font-poppins text-lg font-semibold">{title}</h3>
-                <p className="mt-1 text-slate-300">{text}</p>
+      {/* Market */}
+      <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
+        <div className="flex flex-col gap-8 rounded-[28px] bg-sun p-8 md:flex-row md:items-center md:p-12">
+          <div className="flex-1">
+            <p className="text-xs font-bold uppercase tracking-widest text-yellow-900">Market</p>
+            <h2 className="mt-3 font-brand text-4xl font-extrabold leading-[1.05] tracking-tight">More buyers find you on the Market</h2>
+            <p className="mt-3 text-lg text-yellow-950">
+              Every live shop can show up on the {PLATFORM_NAME} Market, where shoppers browse products from shops across Nigeria.
+            </p>
+            <Link to="/market" className="mt-6 inline-block rounded-xl bg-ink px-6 py-3.5 font-semibold text-white hover:bg-black">
+              Explore the Market
+            </Link>
+          </div>
+          <div aria-hidden="true" className="grid flex-1 grid-cols-3 gap-3">
+            {[['bg-orange-100', 'Adire set', '₦28,000'], ['bg-indigo-100', 'Earbuds', '₦15,500'], ['bg-green-100', 'Shea butter', '₦4,000']].map(([bg, name, price]) => (
+              <div key={name} className="rounded-2xl bg-white p-2.5 text-sm">
+                <div className={`h-24 rounded-xl ${bg}`} />
+                <span className="mt-2 block">{name}</span>
+                <strong>{price}</strong>
               </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* Steps */}
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <h2 className="text-center font-brand text-4xl font-extrabold tracking-tight sm:text-5xl">Open for business in 3 steps</h2>
+        <ol className="mt-10 grid gap-4 md:grid-cols-3">
+          {STEPS.map(([title, text, colour], i) => (
+            <li key={title} className="rounded-3xl border border-slate-200 p-7">
+              <span className={`font-brand text-5xl font-extrabold ${colour}`}>0{i + 1}</span>
+              <h3 className="mt-3 font-brand text-2xl font-extrabold tracking-tight">{title}</h3>
+              <p className="mt-2 text-slate-600">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {/* Pricing */}
-      <section id="pricing" className="scroll-mt-20 py-16">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <h2 className="text-center font-poppins text-3xl font-bold text-slate-900">Simple monthly pricing</h2>
-          <p className="mt-2 text-center text-slate-600">
+      <section id="pricing" className="scroll-mt-20 bg-violet-50">
+        <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
+          <h2 className="text-center font-brand text-4xl font-extrabold tracking-tight sm:text-5xl">Pricing that makes sense in naira</h2>
+          <p className="mt-3 text-center text-slate-600">
             Build and preview for free, as long as you like. Pay only to keep your shop live
             {plans ? ` after your ${plans.trialDays}-day free trial` : ''}.
           </p>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {(plans?.plans || []).map((plan) => (
-              <div
-                key={plan.id}
-                className={`flex flex-col rounded-2xl border p-6 ${plan.id === 'pro' ? 'border-emerald-600 shadow-lg' : 'border-slate-200'}`}
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="font-poppins text-xl font-bold text-slate-900">{plan.name}</h3>
-                  {plan.id === 'pro' && <span className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white">Most popular</span>}
+            {(plans?.plans || []).map((plan) => {
+              const pro = plan.id === 'pro'
+              return (
+                <div key={plan.id} className={`flex flex-col rounded-3xl p-8 ${pro ? 'bg-indigo-700 text-white' : 'bg-white'}`}>
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-brand text-2xl font-extrabold">{plan.name}</h3>
+                    {pro && <span className="rounded-full bg-sun px-3 py-1 text-xs font-bold text-ink">Best for brands</span>}
+                  </div>
+                  <p className="mt-4">
+                    <span className="font-brand text-5xl font-extrabold">{naira(plan.price)}</span>
+                    <span className={pro ? 'text-indigo-100' : 'text-slate-500'}> / month</span>
+                  </p>
+                  <ul className={`mt-6 flex-1 space-y-2.5 ${pro ? 'text-indigo-50' : 'text-slate-700'}`}>
+                    {planFeatures(plan, plans.trialDays).map((f) => (
+                      <li key={f} className="flex gap-2 text-sm">
+                        <span className={pro ? 'text-sun' : 'text-indigo-700'}><Tick /></span>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    to="/signup"
+                    className={`mt-8 rounded-xl px-4 py-3.5 text-center font-semibold ${pro ? 'bg-white text-ink hover:bg-indigo-50' : 'border border-ink text-ink hover:bg-slate-50'}`}
+                  >
+                    Start free
+                  </Link>
                 </div>
-                <p className="mt-4">
-                  <span className="font-poppins text-4xl font-bold text-slate-900">{naira(plan.price)}</span>
-                  <span className="text-slate-500"> / month</span>
-                </p>
-                <ul className="mt-6 flex-1 space-y-2">
-                  {planFeatures(plan, plans.trialDays).map((f) => (
-                    <li key={f} className="flex gap-2 text-sm text-slate-700">
-                      <CheckIcon className="h-5 w-5 shrink-0 text-emerald-600" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/signup"
-                  className={`mt-8 rounded-lg px-4 py-3 text-center font-semibold ${plan.id === 'pro' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'border border-slate-300 text-slate-800 hover:bg-slate-50'}`}
-                >
-                  Start free
-                </Link>
-              </div>
-            ))}
+              )
+            })}
             {plans?.failed && <p className="text-center text-slate-500 md:col-span-2">Prices couldn't load. Please refresh.</p>}
           </div>
         </div>
       </section>
 
-      <section className="bg-emerald-600 py-14 text-center text-white">
-        <h2 className="font-poppins text-3xl font-bold">Ready to open your shop?</h2>
-        <p className="mt-2 text-emerald-50">It takes about five minutes to set up.</p>
-        <Link to="/signup" className="mt-6 inline-block rounded-lg bg-white px-6 py-3 font-semibold text-emerald-700 hover:bg-emerald-50">
+      {/* Final call */}
+      <section className="mx-auto flex max-w-6xl flex-col items-center px-4 py-20 text-center sm:px-6">
+        <BrandMark className="h-16 w-16" />
+        <h2 className="mt-5 font-brand text-5xl font-extrabold leading-none tracking-tight sm:text-6xl">Open your store today.</h2>
+        <p className="mt-4 text-lg text-slate-600">Your first product can be online in five minutes.</p>
+        <Link to="/signup" className="mt-7 rounded-xl bg-indigo-700 px-8 py-4 text-lg font-semibold text-white hover:bg-indigo-800">
           Start free
         </Link>
       </section>
-    </>
+    </div>
   )
 }
 

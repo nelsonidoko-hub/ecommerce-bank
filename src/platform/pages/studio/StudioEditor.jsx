@@ -33,7 +33,7 @@ const withLabels = (samples) => ({
 const previewSamples = (samples) =>
   samples && { ...samples, categories: (samples.categories || []).filter((c) => c.label.trim()), products: (samples.products || []).filter((p) => p.name.trim()) }
 
-const input = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none'
+const input = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-700 focus:outline-none'
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30)
 
 function Section({ title, hint, children }) {
@@ -51,8 +51,8 @@ function Choice({ name, value, options, onChange, columns = 'sm:grid-cols-2' }) 
   return (
     <div className={`grid gap-2 ${columns}`} role="radiogroup" aria-label={name}>
       {Object.entries(options).map(([id, [label, help]]) => (
-        <label key={id} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm ${value === id ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 hover:border-slate-300'}`}>
-          <input type="radio" name={name} className="mt-0.5 accent-emerald-600" checked={value === id} onChange={() => onChange(id)} />
+        <label key={id} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm ${value === id ? 'border-indigo-700 bg-emerald-50' : 'border-slate-200 hover:border-slate-300'}`}>
+          <input type="radio" name={name} className="mt-0.5 accent-indigo-700" checked={value === id} onChange={() => onChange(id)} />
           <span>
             <span className="block font-medium text-slate-900">{label}</span>
             {help && <span className="block text-xs text-slate-500">{help}</span>}
@@ -166,7 +166,7 @@ function OwnProducts({ samples, onChange, disabled }) {
           ))}
         </div>
         {cats.length < 20 && (
-          <button type="button" disabled={disabled} onClick={() => onChange({ ...samples, categories: [...cats, { label: '' }] })} className="mt-2 text-sm font-medium text-emerald-700">+ Add category</button>
+          <button type="button" disabled={disabled} onClick={() => onChange({ ...samples, categories: [...cats, { label: '' }] })} className="mt-2 text-sm font-medium text-indigo-700">+ Add category</button>
         )}
       </div>
 
@@ -196,7 +196,7 @@ function OwnProducts({ samples, onChange, disabled }) {
         </div>
         <div className="mt-2 flex items-center justify-between gap-3">
           {products.length < 60 ? (
-            <button type="button" disabled={disabled} onClick={() => onChange({ ...samples, products: [...products, { name: '', price: '', category: cats[0]?.label || '', description: '', image: '' }] })} className="rounded-md border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50">+ Add product</button>
+            <button type="button" disabled={disabled} onClick={() => onChange({ ...samples, products: [...products, { name: '', price: '', category: cats[0]?.label || '', description: '', image: '' }] })} className="rounded-md border border-indigo-700 px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-emerald-50">+ Add product</button>
           ) : (
             <span className="text-xs text-slate-500">That's the most a template can bring.</span>
           )}
@@ -385,7 +385,7 @@ function Editor() {
             {saved?.demoUrl && (
               <>
                 {' · '}
-                <a href={saved.demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                <a href={saved.demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-indigo-700">
                   Open demo shop <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
                 </a>
               </>
@@ -416,7 +416,7 @@ function Editor() {
             </button>
           )}
           {!isNew && founder && saved?.status !== 'published' && (
-            <button type="button" disabled={Boolean(busy)} onClick={() => status('published', 'Published. It is in the gallery, with its own demo shop.')} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            <button type="button" disabled={Boolean(busy)} onClick={() => status('published', 'Published. It is in the gallery, with its own demo shop.')} className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
               {busy === 'published' ? 'Publishing…' : 'Publish to gallery'}
             </button>
           )}
@@ -454,7 +454,7 @@ function Editor() {
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className={`flex-1 px-2 py-3 text-xs font-medium sm:text-sm ${tab === id ? 'border-b-2 border-emerald-600 text-emerald-700' : 'text-slate-500 hover:text-slate-800'}`}
+                className={`flex-1 px-2 py-3 text-xs font-medium sm:text-sm ${tab === id ? 'border-b-2 border-indigo-700 text-indigo-700' : 'text-slate-500 hover:text-slate-800'}`}
               >
                 {label}
               </button>
@@ -533,7 +533,7 @@ function Editor() {
                         type="button"
                         disabled={locked}
                         onClick={() => setT({ ...t, sampleSet: 'custom', samples: samplesFrom(t.sampleSet, sampleNames, pics, options) })}
-                        className="mt-2 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="mt-2 rounded-md bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800 disabled:opacity-50"
                       >
                         Copy these and add more products
                       </button>
@@ -595,7 +595,7 @@ function Editor() {
                     </div>
                   </div>
                   <label className="flex items-center gap-2 text-sm text-slate-700">
-                    <input type="checkbox" className="accent-emerald-600" checked={r.uppercase} onChange={(e) => setRecipe({ uppercase: e.target.checked })} />
+                    <input type="checkbox" className="accent-indigo-700" checked={r.uppercase} onChange={(e) => setRecipe({ uppercase: e.target.checked })} />
                     HEADINGS IN CAPITALS
                   </label>
                 </Section>
@@ -627,7 +627,7 @@ function Editor() {
                     </div>
                   )}
                   <label className="flex items-center gap-2 text-sm text-slate-700">
-                    <input type="checkbox" className="accent-emerald-600" checked={r.layout.search} onChange={(e) => setLayout({ search: e.target.checked })} />
+                    <input type="checkbox" className="accent-indigo-700" checked={r.layout.search} onChange={(e) => setLayout({ search: e.target.checked })} />
                     Big search box above the products (good for shops with lots of products)
                   </label>
                 </Section>
@@ -652,11 +652,11 @@ function Editor() {
                 <Section title="Spacing & feel">
                   <Choice name="Spacing" value={r.layout.density || 'normal'} options={PART_LABELS.density} onChange={(v) => setLayout({ density: v })} columns="sm:grid-cols-3" />
                   <label className="flex items-center gap-2 text-sm text-slate-700">
-                    <input type="checkbox" className="accent-emerald-600" checked={r.layout.bands === true} onChange={(e) => setLayout({ bands: e.target.checked })} />
+                    <input type="checkbox" className="accent-indigo-700" checked={r.layout.bands === true} onChange={(e) => setLayout({ bands: e.target.checked })} />
                     Coloured bands: every other homepage section on a soft tint of the accent colour
                   </label>
                   <label className="flex items-center gap-2 text-sm text-slate-700">
-                    <input type="checkbox" className="accent-emerald-600" checked={r.layout.dividers === true} onChange={(e) => setLayout({ dividers: e.target.checked })} />
+                    <input type="checkbox" className="accent-indigo-700" checked={r.layout.dividers === true} onChange={(e) => setLayout({ dividers: e.target.checked })} />
                     Thin lines between homepage sections
                   </label>
                 </Section>
@@ -710,7 +710,7 @@ function Editor() {
 
                   <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-600">
                     The products themselves (how many, names, prices, photos) are set in{' '}
-                    <button type="button" onClick={() => setTab('details')} className="font-semibold text-emerald-700 underline">
+                    <button type="button" onClick={() => setTab('details')} className="font-semibold text-indigo-700 underline">
                       Details → Sample products
                     </button>
                     . Here you choose how the homepage shows them.

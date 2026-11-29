@@ -17,7 +17,7 @@ const SLUG = /^[a-z0-9-]{3,40}$/
 const DEV_HOST = /^(localhost|127\.0\.0\.1)$|\.vercel\.app$|\.onrender\.com$/
 
 export const PLATFORM_DOMAIN = String(import.meta.env?.VITE_PLATFORM_DOMAIN || '').trim().toLowerCase()
-export const PLATFORM_NAME = import.meta.env?.VITE_PLATFORM_NAME || 'ShopBuilder'
+export const PLATFORM_NAME = import.meta.env?.VITE_PLATFORM_NAME || 'EhiStore'
 
 export const storeHost = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : ''
 const isDevHost = DEV_HOST.test(storeHost)

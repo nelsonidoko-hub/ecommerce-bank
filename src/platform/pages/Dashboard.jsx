@@ -51,7 +51,7 @@ function Dashboard() {
           <p className="mt-1 text-slate-600">Hello {data?.account.name || account.name}.</p>
         </div>
         {data && data.shops.length < data.maxShops && (
-          <Link to="/new-shop" className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+          <Link to="/new-shop" className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">
             <PlusIcon className="h-4 w-4" /> New shop
           </Link>
         )}
@@ -63,7 +63,7 @@ function Dashboard() {
       {data && data.shops.length === 0 && (
         <div className="mt-10 rounded-2xl border border-dashed border-slate-300 p-10 text-center">
           <p className="text-slate-600">You don't have a shop yet.</p>
-          <Link to="/new-shop" className="mt-4 inline-block font-semibold text-emerald-700">Create your first shop →</Link>
+          <Link to="/new-shop" className="mt-4 inline-block font-semibold text-indigo-700">Create your first shop →</Link>
         </div>
       )}
 

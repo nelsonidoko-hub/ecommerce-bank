@@ -35,9 +35,9 @@ function BuiltIns({ edits, onError }) {
               {e ? <StatusChip status={e.status} /> : <span className="text-[11px] text-slate-400">Original</span>}
             </div>
             {e ? (
-              <Link to={`/studio/${e._id}`} className="mt-1 block text-sm font-medium text-emerald-700">Open edited version</Link>
+              <Link to={`/studio/${e._id}`} className="mt-1 block text-sm font-medium text-indigo-700">Open edited version</Link>
             ) : (
-              <button type="button" disabled={Boolean(busy)} onClick={() => startEdit(t)} className="mt-1 text-sm font-medium text-emerald-700 disabled:opacity-50">
+              <button type="button" disabled={Boolean(busy)} onClick={() => startEdit(t)} className="mt-1 text-sm font-medium text-indigo-700 disabled:opacity-50">
                 {busy === t.id ? 'Opening…' : 'Edit'}
               </button>
             )}
@@ -119,7 +119,7 @@ function StudioList() {
                 review; the founder publishes them to the gallery.
               </p>
             </div>
-            <Link to="/studio/new" className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+            <Link to="/studio/new" className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">
               <PlusIcon className="h-4 w-4" /> New template
             </Link>
           </div>

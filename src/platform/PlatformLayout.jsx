@@ -2,23 +2,37 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
 import { PLATFORM_NAME } from '../utils/storeContext'
+import BrandMark from '../components/BrandMark'
 import { getAccount, saveAccount } from '../services/platformService'
 
 // The platform's own site: header, page, footer. Its look is fixed (it never
 // takes a shop's template), so it uses plain colours, not the store theme.
-export function Logo({ className = '' }) {
+export { BrandMark }
+
+// Logo + name. The last word of the name ("Store" in EhiStore, "Co" in
+// OpenStoreCo) is shown in the brand colour.
+function splitName(name) {
+  for (const tail of ['Store', 'Co', 'Shop']) {
+    if (name.length > tail.length + 1 && name.endsWith(tail)) return [name.slice(0, -tail.length), tail]
+  }
+  return [name, '']
+}
+
+export function Logo({ className = '', dark = false }) {
+  const [head, tail] = splitName(PLATFORM_NAME)
   return (
-    <span className={`inline-flex items-center gap-2 font-poppins text-lg font-bold text-slate-900 ${className}`}>
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm text-white">
-        {PLATFORM_NAME.slice(0, 1).toUpperCase()}
+    <span className={`inline-flex items-center gap-2 font-brand text-xl font-extrabold tracking-tight ${dark ? 'text-white' : 'text-ink'} ${className}`}>
+      <BrandMark className="h-8 w-8" dark={dark} />
+      <span>
+        {head}
+        {tail && <span className={dark ? 'text-indigo-300' : 'text-indigo-700'}>{tail}</span>}
       </span>
-      {PLATFORM_NAME}
     </span>
   )
 }
 
 const navClass = ({ isActive }) =>
-  `text-sm font-medium transition-colors ${isActive ? 'text-emerald-700' : 'text-slate-600 hover:text-slate-900'}`
+  `text-sm font-medium transition-colors ${isActive ? 'text-indigo-700' : 'text-slate-600 hover:text-ink'}`
 
 function PlatformLayout() {
   const [open, setOpen] = useState(false)
@@ -32,7 +46,7 @@ function PlatformLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-white font-epilogue text-slate-800">
+    <div className="min-h-screen bg-white font-ui text-slate-800">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/" aria-label={`${PLATFORM_NAME} home`} onClick={() => setOpen(false)}>
@@ -53,7 +67,7 @@ function PlatformLayout() {
             ) : (
               <>
                 <NavLink to="/login" className={navClass}>Log in</NavLink>
-                <Link to="/signup" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                <Link to="/signup" className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800">
                   Start free
                 </Link>
               </>
@@ -80,7 +94,7 @@ function PlatformLayout() {
             ) : (
               <>
                 <Link to="/login" onClick={() => setOpen(false)}>Log in</Link>
-                <Link to="/signup" onClick={() => setOpen(false)} className="rounded-lg bg-emerald-600 px-4 py-2 text-center font-semibold text-white">
+                <Link to="/signup" onClick={() => setOpen(false)} className="rounded-lg bg-indigo-700 px-4 py-2 text-center font-semibold text-white">
                   Start free
                 </Link>
               </>
@@ -95,7 +109,7 @@ function PlatformLayout() {
 
       <footer className="border-t border-slate-200 bg-slate-50">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <Logo className="text-base" />
+          <Logo className="text-lg" />
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to="/market" className="hover:text-slate-900">Market Square</Link>
             <Link to="/templates" className="hover:text-slate-900">Templates</Link>

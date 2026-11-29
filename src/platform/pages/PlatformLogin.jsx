@@ -38,11 +38,11 @@ function PlatformLogin() {
           <input id="password" type="password" required autoComplete="current-password" className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         {error && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <button type="submit" disabled={busy} className="w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+        <button type="submit" disabled={busy} className="w-full rounded-lg bg-indigo-700 py-3 font-semibold text-white hover:bg-indigo-800 disabled:opacity-50">
           {busy ? 'Logging in…' : 'Log in'}
         </button>
         <p className="text-center text-sm text-slate-500">
-          New here? <Link to="/signup" className="font-semibold text-emerald-700">Start a shop free</Link>
+          New here? <Link to="/signup" className="font-semibold text-indigo-700">Start a shop free</Link>
         </p>
         <p className="text-center text-sm">
           <Link to="/forgot-password" className="text-slate-500 hover:text-slate-900">Forgot your password?</Link>

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { platformUrl, shopHref } from '../../utils/storeContext'
 import { useStoreStatus } from '../../hooks/useStoreStatus'
+import BrandMark from '../../components/BrandMark'
 
 import {
   Squares2X2Icon,
@@ -99,16 +100,14 @@ function AdminLayout() {
   const SidebarContent = (
     <div className="flex h-full flex-col">
       {/* Sidebar branding */}
-      <div className="flex h-16 items-center gap-3 border-b border-gray-800 px-5">
-        <Link to="/" aria-label="Shop home">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white font-poppins text-sm font-bold text-gray-900">
-            {(storeStatus?.name || 'S').slice(0, 1).toUpperCase()}
+      <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
+        <Link to="/admin" aria-label="Dashboard home" className="flex min-w-0 items-center gap-2.5">
+          <BrandMark className="h-8 w-8 shrink-0" dark />
+          <span className="min-w-0">
+            <span className="block truncate font-brand text-base font-extrabold text-white">{storeStatus?.name || 'Your shop'}</span>
+            <span className="block text-xs text-indigo-200">Admin</span>
           </span>
         </Link>
-
-        <span className="rounded bg-gray-800 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-gray-300">
-          Admin
-        </span>
       </div>
 
       {/* Navigation */}
@@ -128,8 +127,8 @@ function AdminLayout() {
               aria-current={active ? 'page' : undefined}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 active
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                  ? 'bg-indigo-700 text-white shadow-sm'
+                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
               }`}
             >
               <Icon className="h-5 w-5 shrink-0" />
@@ -140,12 +139,12 @@ function AdminLayout() {
       </nav>
 
       {/* Bottom actions */}
-      <div className="space-y-1 border-t border-gray-800 px-3 pb-4 pt-4">
+      <div className="space-y-1 border-t border-white/10 px-3 pb-4 pt-4">
         <a
           href={shopHref('/')}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white"
+          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
         >
           <ArrowTopRightOnSquareIcon className="h-5 w-5 shrink-0" />
           View Storefront
@@ -154,7 +153,7 @@ function AdminLayout() {
         {/* Back to the platform site, where a merchant sees all their shops */}
         <a
           href={platformUrl('/dashboard')}
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white"
+          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
         >
           <Squares2X2Icon className="h-5 w-5 shrink-0" />
           All my shops
@@ -163,7 +162,7 @@ function AdminLayout() {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-gray-300 transition hover:bg-red-600 hover:text-white"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-300 transition hover:bg-red-600 hover:text-white"
         >
           <ArrowLeftOnRectangleIcon className="h-5 w-5 shrink-0" />
           Logout
@@ -173,9 +172,9 @@ function AdminLayout() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#F6F5FA] font-ui">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-gray-900 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-ink lg:flex">
         {SidebarContent}
       </aside>
 
@@ -189,12 +188,12 @@ function AdminLayout() {
             onClick={() => setSidebarOpen(false)}
           />
 
-          <aside className="absolute inset-y-0 left-0 w-64 bg-gray-900 shadow-xl">
+          <aside className="absolute inset-y-0 left-0 w-64 bg-ink shadow-xl">
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
               aria-label="Close menu"
-              className="absolute right-[-44px] top-4 rounded-r-lg bg-gray-900 p-2 text-white"
+              className="absolute right-[-44px] top-4 rounded-r-lg bg-ink p-2 text-white"
             >
               <XMarkIcon className="h-5 w-5" />
             </button>
@@ -230,7 +229,7 @@ function AdminLayout() {
 
           {/* Admin profile */}
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-sm font-semibold text-white">
               {user?.name?.[0]?.toUpperCase() || 'A'}
             </div>
 

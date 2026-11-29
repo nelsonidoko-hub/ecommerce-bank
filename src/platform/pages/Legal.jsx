@@ -56,7 +56,7 @@ export function Terms() {
         <li>You own your products, pictures, text and customer list. You give {P} permission to store and display them so your shop works.</li>
         <li>You are responsible for what you sell: accurate descriptions, prices, delivery, returns, taxes and any licences you need.</li>
         <li>You must handle your customers' personal data lawfully, including under the Nigeria Data Protection Act 2023.</li>
-        <li>You must follow the <Link to="/acceptable-use" className="font-semibold text-emerald-700">Acceptable Use Policy</Link>.</li>
+        <li>You must follow the <Link to="/acceptable-use" className="font-semibold text-indigo-700">Acceptable Use Policy</Link>.</li>
       </ul>
       <h2>6. Suspension and closing</h2>
       <p>

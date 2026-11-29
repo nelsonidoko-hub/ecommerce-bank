@@ -27,7 +27,7 @@ export function ProductCard({ product, onReport }) {
         {!product.soldOut && product.oldPrice && <span className="absolute left-2 top-2 rounded-full bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white">Sale</span>}
       </a>
       <div className="flex flex-1 flex-col p-3">
-        <a href={product.url} onClick={() => countClick(product._id)} className="line-clamp-2 text-sm font-medium text-slate-900 hover:text-emerald-700">
+        <a href={product.url} onClick={() => countClick(product._id)} className="line-clamp-2 text-sm font-medium text-slate-900 hover:text-indigo-700">
           {product.name}
         </a>
         <p className="mt-1 text-sm">
@@ -35,7 +35,7 @@ export function ProductCard({ product, onReport }) {
           {product.oldPrice && <span className="ml-1.5 text-xs text-slate-400 line-through">{naira(product.oldPrice)}</span>}
         </p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-          <a href={product.shop.url} className="min-w-0 truncate text-xs text-slate-500 hover:text-emerald-700">
+          <a href={product.shop.url} className="min-w-0 truncate text-xs text-slate-500 hover:text-indigo-700">
             {product.shop.name}
             {product.shop.city && <span className="text-slate-400"> · {product.shop.city}</span>}
           </a>
@@ -80,7 +80,7 @@ function ReportBox({ product, onClose }) {
           <form onSubmit={send} className="mt-4 space-y-3">
             {REASONS.map(([id, label]) => (
               <label key={id} className="flex items-center gap-2 text-sm text-slate-700">
-                <input type="radio" name="reason" value={id} required checked={reason === id} onChange={() => setReason(id)} className="accent-emerald-600" />
+                <input type="radio" name="reason" value={id} required checked={reason === id} onChange={() => setReason(id)} className="accent-indigo-700" />
                 {label}
               </label>
             ))}
@@ -134,15 +134,15 @@ function Market() {
     if (next.page) window.scrollTo?.({ top: 0, behavior: 'smooth' })
   }
   const chip = (active) =>
-    `whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${active ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'}`
+    `whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${active ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'}`
   const categories = (meta?.categories || []).filter((c) => c.shops > 0)
 
   return (
     <section className="min-h-[70vh] bg-slate-50">
-      <div className="bg-emerald-700 text-white">
+      <div className="bg-indigo-700 text-white">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <h1 className="font-poppins text-3xl font-bold sm:text-4xl">Market Square</h1>
-          <p className="mt-1 text-emerald-100">
+          <p className="mt-1 text-indigo-100">
             Shop from {meta?.shops ? `${meta.shops} independent ${meta.shops === 1 ? 'shop' : 'shops'}` : 'independent shops'} on {PLATFORM_NAME}. You pay the shop directly.
           </p>
           <form
@@ -157,7 +157,7 @@ function Market() {
               <input
                 aria-label="Search products"
                 placeholder="Search for sneakers, ankara, phones…"
-                className="w-full rounded-lg border-0 py-3 pl-10 pr-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                className="w-full rounded-lg border-0 py-3 pl-10 pr-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-300"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />

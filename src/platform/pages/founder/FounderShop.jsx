@@ -33,7 +33,7 @@ function MarketBox({ s, busy, act, hideReason, setHideReason }) {
           </p>
         </div>
         {m.hidden ? (
-          <button type="button" disabled={Boolean(busy)} onClick={() => act('market-unhide', {}, 'Shown in the Market Square again.')} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
+          <button type="button" disabled={Boolean(busy)} onClick={() => act('market-unhide', {}, 'Shown in the Market Square again.')} className={`${btn} bg-indigo-700 text-white hover:bg-indigo-800`}>
             {busy === 'market-unhide' ? 'Saving…' : 'Show again'}
           </button>
         ) : (
@@ -155,7 +155,7 @@ function ShopDetail() {
 
           {s.state === 'suspended' ? (
             <div>
-              <button type="button" disabled={Boolean(busy)} onClick={() => act('unsuspend', {}, 'Shop restored.')} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
+              <button type="button" disabled={Boolean(busy)} onClick={() => act('unsuspend', {}, 'Shop restored.')} className={`${btn} bg-indigo-700 text-white hover:bg-indigo-800`}>
                 {busy === 'unsuspend' ? 'Restoring…' : 'Restore shop'}
               </button>
             </div>

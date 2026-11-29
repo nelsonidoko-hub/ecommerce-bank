@@ -15,7 +15,7 @@ function TemplateCard({ template, demoUrl, startTo, selected = false, onSelect }
           <h3 className="font-poppins text-base font-semibold text-slate-900">{template.label}</h3>
           {selected && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">Selected</span>}
         </div>
-        <p className="text-xs font-medium text-emerald-700">{template.bestFor}</p>
+        <p className="text-xs font-medium text-indigo-700">{template.bestFor}</p>
         {!onSelect && <p className="mt-1 text-sm text-slate-600">{template.description}</p>}
       </div>
     </>
@@ -28,7 +28,7 @@ function TemplateCard({ template, demoUrl, startTo, selected = false, onSelect }
         type="button"
         onClick={() => onSelect(template.id)}
         aria-pressed={selected}
-        className={`group rounded-2xl p-2 text-left transition-colors ${selected ? 'bg-emerald-50 ring-2 ring-emerald-600' : 'hover:bg-slate-50'}`}
+        className={`group rounded-2xl p-2 text-left transition-colors ${selected ? 'bg-emerald-50 ring-2 ring-indigo-300' : 'hover:bg-slate-50'}`}
       >
         {body}
       </button>
@@ -41,7 +41,7 @@ function TemplateCard({ template, demoUrl, startTo, selected = false, onSelect }
       <div className="mt-4 flex gap-2">
         <Link
           to={startTo}
-          className="flex-1 rounded-lg bg-emerald-600 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-emerald-700"
+          className="flex-1 rounded-lg bg-indigo-700 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-indigo-800"
         >
           Start with this
         </Link>

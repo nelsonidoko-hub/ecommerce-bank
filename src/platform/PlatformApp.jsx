@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import HeadSync from '../components/HeadSync'
 import PlatformLayout from './PlatformLayout'
@@ -16,8 +17,20 @@ import Market from './pages/Market'
 import StudioList from './pages/studio/StudioList'
 import StudioEditor from './pages/studio/StudioEditor'
 
+// The platform's own browser-tab icon (shops keep their own favicon)
+function usePlatformIcon() {
+  useEffect(() => {
+    const link = document.querySelector('link[rel="icon"]')
+    if (!link) return
+    const before = link.getAttribute('href')
+    link.setAttribute('href', '/platform-icon.svg')
+    return () => link.setAttribute('href', before)
+  }, [])
+}
+
 // The platform's own site (yourplatform.com). Shops are a separate app (App.jsx).
 function PlatformApp() {
+  usePlatformIcon()
   return (
     <>
     <HeadSync />

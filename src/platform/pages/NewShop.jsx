@@ -72,7 +72,7 @@ function NewShop() {
         <button
           type="submit"
           disabled={Boolean(busy) || !ready}
-          className="w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full rounded-lg bg-indigo-700 py-3 font-semibold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy || 'Create shop'}
         </button>

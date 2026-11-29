@@ -49,10 +49,10 @@ function PlatformReset() {
         </div>
         {askTerms && (
           <label className="flex items-start gap-3 text-sm text-slate-700">
-            <input type="checkbox" required className="mt-0.5 h-4 w-4 accent-emerald-600" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <input type="checkbox" required className="mt-0.5 h-4 w-4 accent-indigo-700" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             <span>
-              I agree to the <Link to="/terms" target="_blank" className="font-semibold text-emerald-700 underline">Terms of Service</Link> and{' '}
-              <Link to="/acceptable-use" target="_blank" className="font-semibold text-emerald-700 underline">Acceptable Use Policy</Link>.
+              I agree to the <Link to="/terms" target="_blank" className="font-semibold text-indigo-700 underline">Terms of Service</Link> and{' '}
+              <Link to="/acceptable-use" target="_blank" className="font-semibold text-indigo-700 underline">Acceptable Use Policy</Link>.
             </span>
           </label>
         )}
@@ -62,7 +62,7 @@ function PlatformReset() {
             {/expired|invalid/i.test(error) && <Link to="/forgot-password" className="font-semibold underline">Get a new link</Link>}
           </p>
         )}
-        <button type="submit" disabled={busy} className="w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+        <button type="submit" disabled={busy} className="w-full rounded-lg bg-indigo-700 py-3 font-semibold text-white hover:bg-indigo-800 disabled:opacity-50">
           {busy ? 'Saving…' : 'Save and log in'}
         </button>
       </form>

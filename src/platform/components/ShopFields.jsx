@@ -5,7 +5,7 @@ import { useAllTemplates } from '../usePlatformData'
 import TemplateCard from './TemplateCard'
 
 export const inputClass =
-  'w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30'
+  'w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-700 focus:ring-2 focus:ring-indigo-300/30'
 
 // Same rule as the server's slugify, so the suggestion matches what is saved
 export function slugify(text) {
@@ -82,7 +82,7 @@ function ShopFields({ value, onChange, onReady, showTemplates = true }) {
 
       <div>
         <label htmlFor="slug" className="mb-1.5 block text-sm font-medium text-slate-800">Shop address</label>
-        <div className="flex items-stretch overflow-hidden rounded-lg border border-slate-300 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/30">
+        <div className="flex items-stretch overflow-hidden rounded-lg border border-slate-300 focus-within:border-indigo-700 focus-within:ring-2 focus-within:ring-indigo-300/30">
           <input
             id="slug"
             className="min-w-0 flex-1 px-3.5 py-2.5 text-sm outline-none"
@@ -98,7 +98,7 @@ function ShopFields({ value, onChange, onReady, showTemplates = true }) {
         </div>
         <p className="mt-1.5 min-h-5 text-xs" aria-live="polite">
           {check.state === 'checking' && <span className="text-slate-500">Checking {address}…</span>}
-          {check.state === 'ok' && <span className="text-emerald-700">✓ {address} is yours</span>}
+          {check.state === 'ok' && <span className="text-indigo-700">✓ {address} is yours</span>}
           {check.state === 'bad' && (
             <span className="text-red-600">
               {check.reason}.
@@ -126,7 +126,7 @@ function ShopFields({ value, onChange, onReady, showTemplates = true }) {
       {showTemplates && (
         <div>
           <p className="mb-2 text-sm font-medium text-slate-800">
-            Template: <span className="text-emerald-700">{templates.find((t) => t.id === value.template)?.label || value.template}</span>
+            Template: <span className="text-indigo-700">{templates.find((t) => t.id === value.template)?.label || value.template}</span>
             <span className="font-normal text-slate-500"> (you can switch any time)</span>
           </p>
           <div className="grid max-h-[28rem] grid-cols-2 gap-3 overflow-y-auto rounded-xl border border-slate-200 p-2 sm:grid-cols-3">

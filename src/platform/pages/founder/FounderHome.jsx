@@ -27,7 +27,7 @@ function List({ title, empty, children }) {
   )
 }
 
-const shopLink = (id, name) => <Link to={`/founder/shops/${id}`} className="font-medium text-slate-900 hover:text-emerald-700">{name || 'Shop'}</Link>
+const shopLink = (id, name) => <Link to={`/founder/shops/${id}`} className="font-medium text-slate-900 hover:text-indigo-700">{name || 'Shop'}</Link>
 
 // Are emails going out? Sends a real test email and shows what the email
 // service (Brevo or Resend) answered, with what to fix.
@@ -73,7 +73,7 @@ export function EmailCheck() {
       <form onSubmit={test} className="mt-3 flex flex-wrap gap-2">
         <label htmlFor="testEmailTo" className="sr-only">Send a test email to</label>
         <input id="testEmailTo" type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="Your email (empty: your account's)" className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
-        <button type="submit" disabled={busy} className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+        <button type="submit" disabled={busy} className="rounded-md bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-50">
           {busy ? 'Sending…' : 'Send a test email'}
         </button>
       </form>
@@ -230,7 +230,7 @@ function Shops() {
           <input
             aria-label="Search shops"
             placeholder="Shop name, address or owner's email"
-            className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-emerald-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-indigo-700 focus:outline-none"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -328,7 +328,7 @@ function Clients() {
       <p className="text-sm text-slate-600">
         Make a shop for a client. It goes in <b>their own account</b>: a new client gets an email to set their password
         (and accept the terms); an existing one sees it under My shops. Make a private template for them first in the{' '}
-        <Link to="/studio" className="font-semibold text-emerald-700">Template Studio</Link> if you like.
+        <Link to="/studio" className="font-semibold text-indigo-700">Template Studio</Link> if you like.
       </p>
       {done && (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
@@ -341,7 +341,7 @@ function Clients() {
               <p className="text-xs">Email not arriving? Send the client this link on WhatsApp (it works once, for 7 days, and only lets them set their password):</p>
               <div className="mt-1 flex gap-2">
                 <input readOnly aria-label="Invite link" value={done.inviteUrl} onFocus={(e) => e.target.select()} className="min-w-0 flex-1 rounded border border-emerald-300 bg-white px-2 py-1 text-xs text-gray-800" />
-                <button type="button" onClick={() => navigator.clipboard?.writeText(done.inviteUrl).catch(() => {})} className="shrink-0 rounded bg-emerald-700 px-3 py-1 text-xs font-semibold text-white">Copy</button>
+                <button type="button" onClick={() => navigator.clipboard?.writeText(done.inviteUrl).catch(() => {})} className="shrink-0 rounded bg-indigo-700 px-3 py-1 text-xs font-semibold text-white">Copy</button>
               </div>
             </div>
           )}
@@ -364,7 +364,7 @@ function Clients() {
             </optgroup>
           )}
         </select>
-        <button type="submit" disabled={busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        <button type="submit" disabled={busy} className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
           {busy ? 'Creating…' : 'Create shop for client'}
         </button>
       </form>
@@ -401,7 +401,7 @@ function Team() {
   return (
     <div className="max-w-2xl space-y-4">
       <p className="text-sm text-slate-600">
-        Designers can make templates in the <Link to="/studio" className="font-semibold text-emerald-700">Template Studio</Link> and send them to you for
+        Designers can make templates in the <Link to="/studio" className="font-semibold text-indigo-700">Template Studio</Link> and send them to you for
         review. They can't see money, shops or customers. They need a platform account first (they can sign up), then
         log out and in again after you add them.
       </p>
@@ -435,7 +435,7 @@ function FounderHome() {
   const [params, setParams] = useSearchParams()
   const tab = ['shops', 'clients', 'team'].includes(params.get('tab')) ? params.get('tab') : 'overview'
   const tabClass = (t) =>
-    `border-b-2 px-1 pb-2 text-sm font-semibold ${tab === t ? 'border-emerald-600 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'}`
+    `border-b-2 px-1 pb-2 text-sm font-semibold ${tab === t ? 'border-indigo-700 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'}`
 
   return (
     <FounderOnly>
