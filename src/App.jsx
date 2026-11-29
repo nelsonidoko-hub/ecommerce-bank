@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import HeadSync from './components/HeadSync'
 import PublicLayout from './components/PublicLayout'
 import Home from './pages/Home'
 import CategoryPage from './pages/CategoryPage'
@@ -33,10 +34,17 @@ import PageView from './pages/PageView'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import AdminWelcome from './pages/admin/AdminWelcome'
+import AdminNewsletter from './pages/admin/AdminNewsletter'
+import AdminBookings from './pages/admin/AdminBookings'
+import Book from './pages/Book'
+import BookingView from './pages/BookingView'
+import NewsletterLink from './pages/NewsletterLink'
 
 
 function App() {
   return (
+    <>
+    <HeadSync />
     <Routes>
       {/* Public storefront — Navbar + Cart render once via PublicLayout */}
       <Route element={<PublicLayout />}>
@@ -53,6 +61,10 @@ function App() {
         <Route path="/shop" element={<Shop />} />
         <Route path="/orders" element={<MyOrders />} />
         <Route path="/orders/:id" element={<OrderDetail />} />
+        <Route path="/book" element={<Book />} />
+        <Route path="/booking/:reference" element={<BookingView />} />
+        <Route path="/newsletter/confirm" element={<NewsletterLink mode="confirm" />} />
+        <Route path="/unsubscribe" element={<NewsletterLink mode="unsubscribe" />} />
         <Route path=":slug" element={<PageView />} />
         
       </Route>
@@ -89,10 +101,13 @@ function App() {
         <Route path="discounts" element={<AdminDiscounts />} />
         <Route path="payments" element={<AdminPayments />} />
         <Route path="pages" element={<AdminPages />} />
+        <Route path="newsletter" element={<AdminNewsletter />} />
+        <Route path="bookings" element={<AdminBookings />} />
         <Route path="themes" element={<Navigate to="/admin/builder?tab=design" replace />} />
       </Route>
 
     </Routes>
+    </>
   )
 }
 

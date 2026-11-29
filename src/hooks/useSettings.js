@@ -12,6 +12,8 @@ export const defaultSettings = {
   whatsappNumber: '',
   address: { line1: '', city: '', state: '', country: 'Nigeria' },
   social: { instagram: '', x: '', tiktok: '' },
+  seo: { title: '', description: '', image: '', googleVerification: '' },
+  features: { newsletter: { enabled: false }, bookings: { enabled: false, label: 'Book now' } },
   shipping: { flatRate: 3500, freeShippingThreshold: 0 },
   tax: { rate: 7.5, label: 'VAT' },
   pickup: {

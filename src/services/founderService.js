@@ -21,3 +21,7 @@ export const removeDesigner = async (id) => (await axios.delete(`${API}/team/${i
 
 // A shop made for a client (done-for-you): { name, email, shopName, slug?, template }
 export const createClientShop = async (values) => (await axios.post(`${API}/clients`, values, auth())).data
+
+// Emails: which service is set up, and a real test email with the service's answer
+export const getEmailStatus = async () => (await axios.get(`${API}/email-status`, auth())).data
+export const sendTestEmail = async (to) => (await axios.post(`${API}/test-email`, { to }, auth())).data

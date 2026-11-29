@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { NewsletterSection, BookingSection } from '../components/sections/FeatureSections'
 import Hero from '../components/Hero'
 import PageLoader from '../components/PageLoader'
 import {
@@ -160,6 +161,10 @@ function Home() {
         return <TestimonialsSection key={section.id} data={data} />
       case 'whatsapp':
         return <WhatsAppSection key={section.id} data={data} whatsappNumber={settings.whatsappNumber} isPreview={settings.isPreview} />
+      case 'newsletter':
+        return <NewsletterSection key={section.id} data={data} features={settings.features} isPreview={settings.isPreview} />
+      case 'booking':
+        return <BookingSection key={section.id} data={data} features={settings.features} isPreview={settings.isPreview} />
       default:
         return null // a type this version doesn't know yet
     }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
-import { getOverview, listShops, listTeam, addDesigner, removeDesigner, createClientShop } from '../../../services/founderService'
+import { getOverview, listShops, listTeam, addDesigner, removeDesigner, createClientShop, getEmailStatus, sendTestEmail } from '../../../services/founderService'
 import { listStudio } from '../../../services/studioService'
 import { TEMPLATE_LIST } from '../../../utils/themes'
 import { errorMessage, saveAccount } from '../../../services/platformService'
@@ -29,6 +29,74 @@ function List({ title, empty, children }) {
 
 const shopLink = (id, name) => <Link to={`/founder/shops/${id}`} className="font-medium text-slate-900 hover:text-emerald-700">{name || 'Shop'}</Link>
 
+// Are emails going out? Sends a real test email and shows what the email
+// service (Brevo or Resend) answered, with what to fix.
+export function EmailCheck() {
+  const [status, setStatus] = useState(null)
+  const [to, setTo] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    getEmailStatus().then(setStatus).catch(() => {})
+  }, [])
+
+  async function test(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    setResult(null)
+    try {
+      setResult(await sendTestEmail(to.trim()))
+    } catch (err) {
+      setError(errorMessage(err, 'Could not run the test.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const service = { brevo: 'Brevo', resend: 'Resend', none: 'none' }[status?.service] || '…'
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-semibold text-slate-900">Emails</h2>
+        {status && (
+          <p className="text-xs text-slate-500">
+            Service: <b className={status.service === 'none' ? 'text-red-700' : 'text-slate-800'}>{service}</b>
+            {status.from && <> · from <b className="text-slate-800">{status.from}</b></>}
+          </p>
+        )}
+      </div>
+      {status?.service === 'none' && (
+        <p className="mt-2 rounded-md bg-red-50 p-2 text-sm text-red-800">Emails are off: add BREVO_API_KEY and EMAIL_FROM in Render → Environment, then redeploy.</p>
+      )}
+      <form onSubmit={test} className="mt-3 flex flex-wrap gap-2">
+        <label htmlFor="testEmailTo" className="sr-only">Send a test email to</label>
+        <input id="testEmailTo" type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="Your email (empty: your account's)" className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
+        <button type="submit" disabled={busy} className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+          {busy ? 'Sending…' : 'Send a test email'}
+        </button>
+      </form>
+      {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
+      {result && (
+        <div className={`mt-3 rounded-md p-3 text-sm ${result.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}>
+          {result.ok ? (
+            <p>
+              {service} accepted it. Check <b>{result.to}</b>, including Spam and Promotions. If it never arrives, look at {service}'s logs (Transactional → Logs).
+            </p>
+          ) : (
+            <>
+              <p className="font-semibold">Not sent.</p>
+              {result.hint && <p className="mt-1">{result.hint}</p>}
+              {result.detail && <p className="mt-2 break-words font-mono text-xs text-amber-800">{service} said: {result.detail}</p>}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Overview() {
   const [o, setO] = useState(null)
   const [error, setError] = useState('')
@@ -47,6 +115,7 @@ function Overview() {
 
   return (
     <div className="space-y-6">
+      <EmailCheck />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card label="Income this month" value={naira(o.income.thisMonth)} note={change === null ? `Last month ${naira(o.income.lastMonth)}` : `${change >= 0 ? '+' : ''}${change}% on last month (${naira(o.income.lastMonth)})`} />
         <Card label="Monthly recurring" value={naira(o.income.monthlyRecurring)} note="Paying + overdue shops at plan price" />
@@ -264,8 +333,9 @@ function Clients() {
       {done && (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
           <b>{done.shopName}</b> is ready at {done.url.replace(/^https?:\/\//, '')}.{' '}
-          {done.invited ? `An invite was emailed to ${done.email}.` : `Added to ${done.email}'s existing account.`}{' '}
+          {done.invited ? (done.emailSent ? `An invite was emailed to ${done.email}.` : `The invite email could not be sent to ${done.email}: send the link below instead.`) : `Added to ${done.email}'s existing account.`}{' '}
           <Link to={`/founder/shops/${done.shopId}`} className="font-semibold underline">Open its page</Link> (e.g. to give free months).
+          {done.invited && !done.emailSent && done.emailProblem && <p className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-900">{done.emailProblem}</p>}
           {done.inviteUrl && (
             <div className="mt-3 border-t border-emerald-200 pt-3">
               <p className="text-xs">Email not arriving? Send the client this link on WhatsApp (it works once, for 7 days, and only lets them set their password):</p>

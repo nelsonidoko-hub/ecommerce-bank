@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import NewsletterSignup from './NewsletterSignup'
 import { Link } from 'react-router-dom'
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
 import { RiInstagramLine, RiTwitterXLine, RiTiktokLine } from 'react-icons/ri'
@@ -49,7 +50,12 @@ function Footer() {
           .map((page) => ({ label: page.title, to: `/${page.slug}` }))
       : fallback
 
-  const resources = linksFor('resources', fallbackResources)
+  const bookings = settings.features?.bookings
+  const newsletter = settings.features?.newsletter
+  const resources = [
+    ...(bookings?.enabled ? [{ label: bookings.label || 'Book now', to: '/book' }] : []),
+    ...linksFor('resources', fallbackResources),
+  ]
   const support = linksFor('support', fallbackSupport)
   const { address, social, contactEmail, contactPhone, storeName } = settings
 
@@ -107,6 +113,11 @@ function Footer() {
               </div>
             ) : (
               <p className={`text-sm ${tone.faint}`}>Follow us soon</p>
+            )}
+            {newsletter?.enabled && newsletter.showInFooter && (
+              <div className="mt-8">
+                <NewsletterSignup compact heading={newsletter.heading} buttonLabel={newsletter.buttonLabel} dark={layout.footer !== 'light'} />
+              </div>
             )}
           </div>
 

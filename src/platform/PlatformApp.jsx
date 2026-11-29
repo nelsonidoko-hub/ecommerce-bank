@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import HeadSync from '../components/HeadSync'
 import PlatformLayout from './PlatformLayout'
 import Landing from './pages/Landing'
 import Templates from './pages/Templates'
@@ -18,6 +19,8 @@ import StudioEditor from './pages/studio/StudioEditor'
 // The platform's own site (yourplatform.com). Shops are a separate app (App.jsx).
 function PlatformApp() {
   return (
+    <>
+    <HeadSync />
     <Routes>
       <Route element={<PlatformLayout />}>
         <Route path="/" element={<Landing />} />
@@ -39,6 +42,7 @@ function PlatformApp() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </>
   )
 }
 

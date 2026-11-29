@@ -11,7 +11,10 @@ import {
   BanknotesIcon,
   CheckCircleIcon,
   ClockIcon,
+  MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline'
+import { uploadImage } from '../../services/uploadService'
+import { storedUser } from '../../utils/storeContext'
 import { DAY_ORDER, DAY_NAMES, getOpenStatus } from '../../utils/openingHours'
 
 const TIMEZONES = ['Africa/Lagos', 'Africa/Accra', 'Africa/Nairobi', 'Africa/Johannesburg', 'Europe/London', 'UTC']
@@ -38,6 +41,73 @@ function Field({ label, hint, children }) {
       {children}
       {hint && <p className="text-[11px] text-gray-400 mt-1">{hint}</p>}
     </div>
+  )
+}
+
+// Search & sharing: how the shop shows on Google and when its link is shared
+// on WhatsApp, Instagram or Facebook. Empty: made from the shop's name,
+// banner and products.
+export function SearchCard({ seo, storeName, onChange }) {
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState('')
+  const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  const title = seo.title || `${storeName || 'Your shop'} | Shop online`
+  const description = seo.description || 'Made from your banner words. Write your own to tell people what you sell and where.'
+
+  async function upload(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setBusy(true)
+    setProblem('')
+    try {
+      onChange('image', await uploadImage(file, storedUser()?.token))
+    } catch {
+      setProblem('Could not upload the picture. Try a JPG or PNG under 5 MB.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card icon={MagnifyingGlassIcon} title="Search & sharing" description="How your shop shows on Google, and when someone shares your link on WhatsApp, Instagram or Facebook. Leave empty to use your shop's name and banner.">
+      <div className="rounded-lg border border-gray-200 bg-gray-50 p-3" aria-label="Google preview">
+        <p className="truncate text-xs text-gray-600">{origin.replace(/^https?:\/\//, '')}</p>
+        <p className="truncate text-base text-[#1a0dab]">{title}</p>
+        <p className="line-clamp-2 text-xs text-gray-600">{description}</p>
+      </div>
+      <Field label={`Search title (${(seo.title || '').length}/70)`} hint='What people see in Google, e.g. "Amaka Styles | Ankara dresses in Abuja".'>
+        <input className={inputClass} maxLength={70} value={seo.title} onChange={(e) => onChange('title', e.target.value)} placeholder={`${storeName || 'Your shop'} | What you sell in your city`} />
+      </Field>
+      <Field label={`Search description (${(seo.description || '').length}/160)`} hint="One or two sentences: what you sell, where you deliver, why buy from you.">
+        <textarea className={inputClass} rows={3} maxLength={160} value={seo.description} onChange={(e) => onChange('description', e.target.value)} placeholder="Handmade Ankara dresses and bags. Delivery across Abuja in 24 hours, pay on delivery." />
+      </Field>
+      <Field label="Sharing picture" hint="Shown when your link is shared. A wide picture (1200 × 630) works best. Empty: your banner picture.">
+        <div className="flex items-center gap-3">
+          {seo.image ? <img src={seo.image} alt="" className="h-14 w-24 rounded border object-cover" /> : <div className="flex h-14 w-24 items-center justify-center rounded border border-dashed text-[10px] text-gray-400">Banner picture</div>}
+          <label className="cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-gray-50">
+            <input type="file" accept="image/*" className="hidden" onChange={upload} />
+            {busy ? 'Uploading…' : seo.image ? 'Change' : 'Upload'}
+          </label>
+          {seo.image && (
+            <button type="button" onClick={() => onChange('image', '')} className="text-xs text-red-600">
+              Remove
+            </button>
+          )}
+        </div>
+        {problem && <p className="mt-1 text-xs text-red-600">{problem}</p>}
+      </Field>
+      <Field label="Google Search Console code (optional)" hint="For your own domain: in Google Search Console choose 'HTML tag' and paste it here. We keep just the code.">
+        <input className={inputClass} value={seo.googleVerification} onChange={(e) => onChange('googleVerification', e.target.value)} placeholder='<meta name="google-site-verification" content="…" />' />
+      </Field>
+      <p className="text-[11px] text-gray-500">
+        Your sitemap (every product and page, for Google):{' '}
+        <a href={`${origin}/sitemap.xml`} target="_blank" rel="noreferrer" className="font-medium text-blue-600 underline">
+          {origin.replace(/^https?:\/\//, '')}/sitemap.xml
+        </a>
+        . Your shop only shows on Google once it's published.
+      </p>
+    </Card>
   )
 }
 
@@ -267,6 +337,8 @@ function AdminSettings() {
             </Field>
           </div>
         </Card>
+
+        <SearchCard seo={{ title: '', description: '', image: '', googleVerification: '', ...(form.seo || {}) }} storeName={form.storeName} onChange={(field, value) => setNested('seo', field, value)} />
 
         <Card
           icon={GlobeAltIcon}

@@ -98,6 +98,26 @@ export const SECTION_TYPES = {
       { name: 'buttonLabel', label: 'Button text', kind: 'text', max: 40 },
     ],
   },
+  newsletter: {
+    label: 'Newsletter signup',
+    description: 'An email signup box. Turn the newsletter on under Newsletter first.',
+    defaults: { heading: 'Join our newsletter', text: 'New arrivals, offers and news. No spam.', buttonLabel: 'Subscribe' },
+    fields: [
+      { name: 'heading', label: 'Heading', kind: 'text', max: 120 },
+      { name: 'text', label: 'Text', kind: 'text', max: 300 },
+      { name: 'buttonLabel', label: 'Button text', kind: 'text', max: 40 },
+    ],
+  },
+  booking: {
+    label: 'Bookings',
+    description: 'Your bookable services (appointments, tables, seats) with a book button. Set them up under Bookings.',
+    defaults: { title: 'Book an appointment', text: 'Pick a time that suits you. It only takes a minute.', buttonLabel: '' },
+    fields: [
+      { name: 'title', label: 'Title', kind: 'text', max: 120 },
+      { name: 'text', label: 'Text', kind: 'text', max: 300 },
+      { name: 'buttonLabel', label: 'Button text (empty = your booking button text)', kind: 'text', max: 40 },
+    ],
+  },
 }
 
 export const ADDABLE_TYPES = Object.keys(SECTION_TYPES)

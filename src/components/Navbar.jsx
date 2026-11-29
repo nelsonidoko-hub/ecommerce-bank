@@ -17,6 +17,7 @@ import {
   UserIcon,
   ChevronRightIcon,
   ClipboardDocumentListIcon,
+  CalendarDaysIcon,
 } from '@heroicons/react/24/outline'
 
 // variant: the menu style ('standard' | 'centered' | 'search'), from the template
@@ -161,6 +162,12 @@ function Navbar({ variant = 'standard' }) {
               className={`${textColor} capitalize font-poppins hover:text-blue-600 font-medium tracking-wide transition-colors whitespace-nowrap`}
             >
               Login
+            </Link>
+          )}
+
+          {settings.features?.bookings?.enabled && (
+            <Link to="/book" className={`font-poppins hover:text-blue-600 ${textColor} font-medium tracking-wide whitespace-nowrap`}>
+              {settings.features.bookings.label || 'Book now'}
             </Link>
           )}
 
@@ -391,6 +398,16 @@ function Navbar({ variant = 'standard' }) {
 
         {/* Main Category List */}
         <div className="flex-1 overflow-y-auto px-6 py-2 divide-y divide-gray-100">
+          {settings.features?.bookings?.enabled && (
+            <Link
+              to="/book"
+              onClick={() => setIsMenuOpen(false)}
+              className="flex items-center gap-2 py-4 text-base font-medium text-gray-900 hover:text-black transition"
+            >
+              <CalendarDaysIcon className="h-5 w-5" />
+              {settings.features.bookings.label || 'Book now'}
+            </Link>
+          )}
           {user && (
             <Link
               to="/orders"
