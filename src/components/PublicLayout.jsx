@@ -17,8 +17,7 @@ function PublicLayout() {
   // The template's menu bar: a pack's own component, or a style of the built-in one
   const PackNav = packComponent('nav', layout.nav)
   const { settings } = useSettings()
-
-    // While the announcement bar shows, the menu bar sits below it, not under it
+  // While the announcement bar shows, the menu bar sits below it, not under it
   const announcing = Boolean(settings?.announcement?.enabled && settings?.announcement?.text)
   const wrapperStyle = announcing ? { ...style, '--sf-announce': '2.25rem' } : style
 

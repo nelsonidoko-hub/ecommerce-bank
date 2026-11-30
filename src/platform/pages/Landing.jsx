@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CalendarDaysIcon,
@@ -29,6 +30,36 @@ const STEPS = [
   ['Share and get paid', 'Connect Paystack, or start with bank transfer, publish, and post your link everywhere.', 'text-amber-600'],
 ]
 
+// The hero speaks to two kinds of visitor
+const AUDIENCES = {
+  merchant: {
+    tab: 'For merchants',
+    badge: 'Free to build. Pay only when you go live.',
+    title: 'Your online shop, ready today.',
+    text: 'Sell, take bookings and get paid, all in one link. No coding, no developer, no waiting.',
+    points: [
+      ['Give your brand visibility', 'Your own shop link, your logo and colours'],
+      ['Boost your sales', 'Discount codes, newsletter and WhatsApp button'],
+      ['Track your profit', 'Sales, orders and customers in one dashboard'],
+      ['Strong SEO', 'Every product listed on Google search'],
+    ],
+    cta: 'Start your shop free',
+  },
+  developer: {
+    tab: 'For developers',
+    badge: 'Build client shops without starting from scratch.',
+    title: 'Ship client stores in a day, not a month.',
+    text: 'Start from a template, customise every section in the builder, then hand the shop to your client with payments already working.',
+    points: [
+      ['Many shops, one account', 'Run your clients’ shops from one login'],
+      ['Payments built in', 'Paystack checkout ready on every shop'],
+      ['Their own domain', 'Connect a client’s .com on Pro'],
+      ['SEO done for you', 'Sitemaps and Google listings out of the box'],
+    ],
+    cta: 'Build your first client shop',
+  },
+}
+
 // What each plan includes, worded for merchants
 function planFeatures(plan, trialDays) {
   return [
@@ -50,6 +81,8 @@ function Tick() {
 }
 
 function Landing() {
+  const [audience, setAudience] = useState('merchant')
+  const view = AUDIENCES[audience] || AUDIENCES.merchant
   const plans = usePlans()
   const demos = useDemos()
   // The same templates as the Templates page, with any Template Studio edits
@@ -59,63 +92,69 @@ function Landing() {
   const showcase = ['furnish', 'bloom', 'fresh'].map(byId).filter(Boolean)
   const hero = byId('fresh') || templates[0]
   const phone = byId('glow') || templates[1]
-  const domain = PLATFORM_DOMAIN || 'ehistore.com'
-
+  
   return (
     <div className="font-ui text-ink">
-      {/* Hero: the promise over a stage of real template previews */}
-      <section className="overflow-hidden bg-violet-50">
-        <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pt-14 text-center sm:px-6 md:pt-20">
-          <p className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-4 py-1.5 text-xs font-semibold text-indigo-700 sm:text-sm">
-            <span className="h-2 w-2 rounded-full bg-coral" />
-            Sell, take bookings and get paid, all in one link
-          </p>
-          <h1 className="mt-6 max-w-4xl font-brand text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
-            Your shop, open <span className="text-indigo-700">24/7.</span> Set up in minutes.
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-slate-600 sm:text-xl">
-            Pick a template, add your products and share your link on WhatsApp and Instagram. Customers pay with Paystack while you sleep.
-          </p>
-          <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link to="/signup" className="rounded-xl bg-indigo-700 px-8 py-4 text-lg font-semibold text-white hover:bg-indigo-800">
-              Start free
-            </Link>
-            <Link to="/templates" className="rounded-xl border border-slate-300 bg-white px-8 py-4 text-lg font-semibold text-ink hover:bg-slate-50">
-              Browse templates
-            </Link>
+      {/* Hero: the promise, what you get, and two of the real templates */}
+      <section className="bg-violet-50">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 md:grid-cols-2 md:pt-16">
+          <div>
+            {/* Who it's for: shop owners, or developers building for clients */}
+            <div className="mb-6 inline-flex rounded-full border border-violet-200 bg-white p-1 text-sm font-semibold" role="tablist" aria-label="Who is this for">
+              {Object.entries(AUDIENCES).map(([key, a]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={audience === key}
+                  onClick={() => setAudience(key)}
+                  className={`rounded-full px-4 py-2 transition ${audience === key ? 'bg-indigo-700 text-white' : 'text-slate-600 hover:text-ink'}`}
+                >
+                  {a.tab}
+                </button>
+              ))}
+            </div>
+            <p className="mb-4 text-sm font-semibold text-indigo-700">{view.badge}</p>
+            <h1 className="font-brand text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl">{view.title}</h1>
+            <p className="mt-5 text-lg text-slate-600">{view.text}</p>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {view.points.map(([title, detail]) => (
+                <li key={title} className="flex gap-2.5">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-white">
+                    <CheckIcon className="h-3.5 w-3.5" />
+                  </span>
+                  <span>
+                    <strong className="block text-sm text-ink">{title}</strong>
+                    <span className="text-sm text-slate-600">{detail}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/signup" className="rounded-xl bg-indigo-700 px-6 py-3.5 font-semibold text-white hover:bg-indigo-800">
+                {view.cta}
+              </Link>
+              <Link to="/templates" className="rounded-xl border border-slate-300 bg-white px-6 py-3.5 font-semibold text-ink hover:bg-slate-50">
+                See templates
+              </Link>
+            </div>
+            <p className="mt-4 text-sm text-slate-500">Built for every kind of Nigerian business.</p>
           </div>
-          <p className="mt-4 text-sm text-slate-500">
-            Free to build · {plans?.trialDays ? `${plans.trialDays}-day free trial` : 'Free trial'} · Cancel any time
-          </p>
-
-          {/* The stage */}
-          <div className="relative mt-12 w-full max-w-5xl">
-            <div className="mx-auto overflow-hidden rounded-t-2xl border border-b-0 border-violet-200 bg-white text-left shadow-[0_-10px_60px_-20px_rgba(67,56,202,0.35)] md:mx-24">
-              <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-200" />
-                <span className="h-2.5 w-2.5 rounded-full bg-green-200" />
-                <span className="ml-3 truncate rounded-md bg-slate-100 px-3 py-1 text-xs text-slate-600">yourshop.{domain}</span>
-              </div>
-              <div className="pointer-events-none max-h-[380px] overflow-hidden">{hero && <ThemePreview theme={previewTheme(hero)} />}</div>
+          <div className="relative mx-auto w-full max-w-md">
+            <div className="pointer-events-none rotate-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+              {hero && <ThemePreview theme={previewTheme(hero)} />}
             </div>
             {phone && (
-              <div className="absolute -bottom-2 left-0 hidden w-48 rounded-[30px] bg-ink p-2 shadow-2xl md:block">
-                <div className="pointer-events-none overflow-hidden rounded-[23px] bg-white text-left">
-                  <ThemePreview theme={previewTheme(phone)} compact />
-                </div>
+              <div className="pointer-events-none absolute -bottom-8 -left-6 hidden w-56 -rotate-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg sm:block">
+                <ThemePreview theme={previewTheme(phone)} compact />
               </div>
             )}
-            <div className="absolute right-0 top-12 hidden items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left shadow-xl md:flex">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 text-green-700"><Tick /></span>
-              <span>
+            <div className="absolute -right-4 -top-5 hidden items-center gap-2.5 rounded-2xl bg-white p-3 shadow-lg sm:flex">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-100 text-green-700"><Tick /></span>
+              <span className="text-left">
                 <strong className="block text-sm">Payment received</strong>
-                <span className="text-sm text-slate-600">₦28,000 · Paystack</span>
+                <span className="text-xs text-slate-600">₦28,000 · Paystack</span>
               </span>
-            </div>
-            <div className="absolute right-8 top-44 hidden rounded-2xl bg-ink p-3.5 text-left text-white shadow-xl md:block">
-              <span className="text-xs text-indigo-200">New booking</span>
-              <strong className="block text-sm">Fitting · Sat 11:00 AM</strong>
             </div>
           </div>
         </div>

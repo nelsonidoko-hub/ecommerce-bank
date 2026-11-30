@@ -75,6 +75,12 @@ export function headFor(meta, { platformVerification = '' } = {}) {
 export function withHead(html, meta, options) {
   if (!html || !meta) return html
   const title = `<title>${text(meta.title || '')}</title>`
-  const page = /<title>[^<]*<\/title>/.test(html) ? html.replace(/<title>[^<]*<\/title>/, title) : html.replace('</head>', `${title}\n</head>`)
+  let page = /<title>[^<]*<\/title>/.test(html) ? html.replace(/<title>[^<]*<\/title>/, title) : html.replace('</head>', `${title}\n</head>`)
+  // The page's own icon (the platform's bag, or a shop's logo) replaces the
+  // default one, so Google shows it beside the result instead of a globe
+  if (meta.icon) {
+    const icon = `<link rel="icon" href="${attr(meta.icon)}" />\n    <link rel="apple-touch-icon" href="${attr(meta.icon)}" />`
+    page = /<link rel="icon"[^>]*>/.test(page) ? page.replace(/<link rel="icon"[^>]*>/, icon) : page.replace('</head>', `    ${icon}\n</head>`)
+  }
   return page.replace('</head>', `    ${headFor(meta, options)}\n  </head>`)
 }
