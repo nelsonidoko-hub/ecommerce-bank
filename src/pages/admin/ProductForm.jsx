@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { getProductById, createProduct, updateProduct } from '../../services/productService'
+import { getProductForAdmin, createProduct, updateProduct } from '../../services/productService'
 import { uploadImage } from '../../services/uploadService'
 import { getCategories } from '../../services/categoryService'
 import {
@@ -55,7 +55,7 @@ function ProductForm() {
 
   useEffect(() => {
     if (isEditMode) {
-      getProductById(id).then((data) => {
+      getProductForAdmin(id, user.token).then((data) => {
         setForm({
           ...data,
           oldPrice: data.oldPrice ?? '',

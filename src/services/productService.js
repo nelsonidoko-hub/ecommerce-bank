@@ -15,6 +15,18 @@ export const getProducts = async () => {
   return response.data
 }
 
+// Admin: every product, including any hidden by the Free plan's limit,
+// with { products, plan: { id, name, productLimit }, hidden }
+export const getProductsForAdmin = async (token) => {
+  const response = await axios.get(`${API_URL}/manage`, authHeader(token))
+  return response.data
+}
+
+export const getProductForAdmin = async (id, token) => {
+  const response = await axios.get(`${API_URL}/manage/${id}`, authHeader(token))
+  return response.data
+}
+
 export const getProductById = async (id) => {
   const response = await axios.get(`${API_URL}/${id}`)
   return response.data

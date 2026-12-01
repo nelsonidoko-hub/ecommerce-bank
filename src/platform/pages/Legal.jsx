@@ -40,10 +40,10 @@ export function Terms() {
       </ul>
       <h2>3. Plans, trial and payment</h2>
       <ul>
-        <li>Building and previewing a shop is free. When you publish, a free trial starts. After the trial, a paid plan keeps the shop open.</li>
+        <li>Building and previewing a shop is free. When you publish, a free trial starts. After the trial the shop stays open on the Free plan (limited products and templates); a paid plan (Basic or Pro) unlocks more.</li>
         <li>Plans are billed monthly in advance, in Naira, through Paystack. Prices are shown on the Pricing section and in your shop's Billing page and may change; we'll give at least 30 days' notice of a price change.</li>
         <li>If you turn on automatic renewal, we charge your saved card at the start of each period. You can turn it off any time in Billing.</li>
-        <li>If a payment fails, the shop stays open for a short grace period. If it is still unpaid after that, the shop is paused (hidden from customers). Your data is kept and the shop reopens when you pay.</li>
+        <li>If a payment fails, the shop stays open for a short grace period. If it is still unpaid after that, the shop moves to the Free plan: it stays open, but products over the Free limit are hidden from customers and only the free templates can be used. Your data is kept and everything comes back when you pay.</li>
         <li>Payments already made are not refunded for part-months, except where the law requires it.</li>
       </ul>
       <h2>4. Your shop's payments</h2>

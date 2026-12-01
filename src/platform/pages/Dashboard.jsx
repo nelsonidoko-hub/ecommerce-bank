@@ -8,7 +8,7 @@ const STATE = {
   trial: ['Free trial', 'bg-emerald-100 text-emerald-800', 'Live. Free until'],
   active: ['Live', 'bg-emerald-100 text-emerald-800', 'Paid until'],
   grace: ['Payment overdue', 'bg-amber-100 text-amber-800', 'Still live until'],
-  paused: ['Paused', 'bg-red-100 text-red-700', 'Hidden from customers until you renew.'],
+  free: ['Free plan', 'bg-gray-100 text-gray-700', 'Open on the Free plan: up to 20 products.'],
   suspended: ['Suspended', 'bg-red-100 text-red-700', 'Switched off by the platform. Contact support.'],
 }
 const day = (d) => new Date(d).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })

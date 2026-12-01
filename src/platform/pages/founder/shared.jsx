@@ -9,7 +9,7 @@ export const STATES = {
   trial: ['Trial', 'bg-sky-100 text-sky-800'],
   active: ['Paying', 'bg-emerald-100 text-emerald-800'],
   grace: ['Overdue', 'bg-amber-100 text-amber-800'],
-  paused: ['Paused', 'bg-red-100 text-red-700'],
+  free: ['Free', 'bg-gray-100 text-gray-700'],
   suspended: ['Suspended', 'bg-red-200 text-red-800'],
 }
 

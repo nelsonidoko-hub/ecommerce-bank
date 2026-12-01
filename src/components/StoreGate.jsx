@@ -10,7 +10,6 @@ const ALWAYS_OPEN = ['/login', '/forgot-password', '/reset-password']
 
 const OWNER_MESSAGES = {
   draft: "Your shop isn't published yet. Only you can see it.",
-  paused: 'Your shop is paused because the subscription ended. Only you can see it until you renew.',
   suspended: 'Your shop has been switched off by the platform. Only you can see it.',
 }
 

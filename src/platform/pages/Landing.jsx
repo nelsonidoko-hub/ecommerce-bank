@@ -62,6 +62,17 @@ const AUDIENCES = {
 
 // What each plan includes, worded for merchants
 function planFeatures(plan, trialDays) {
+  if (plan.id === 'free') {
+    return [
+      `Up to ${plan.productLimit} products`,
+      '5 starter templates and the builder',
+      'Paystack payments to your own account',
+      'Orders, customers and discount codes',
+      'Your own shop link',
+      `“Built with ${PLATFORM_NAME}” in the footer`,
+      'Free forever, no card needed',
+    ]
+  }
   return [
     'All templates and the drag-and-drop builder',
     plan.productLimit ? `Up to ${plan.productLimit} products` : 'Unlimited products',
@@ -274,13 +285,13 @@ function Landing() {
 
       {/* Pricing */}
       <section id="pricing" className="scroll-mt-20 bg-violet-50">
-        <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <h2 className="text-center font-brand text-4xl font-extrabold tracking-tight sm:text-5xl">Pricing that makes sense in naira</h2>
           <p className="mt-3 text-center text-slate-600">
-            Build and preview for free, as long as you like. Pay only to keep your shop live
-            {plans ? ` after your ${plans.trialDays}-day free trial` : ''}.
+            Start on Free and sell straight away. Upgrade when you need more products, every template and your own brand
+            {plans?.trialDays ? `. Basic and Pro come with a ${plans.trialDays}-day free trial` : ''}.
           </p>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
             {(plans?.plans || []).map((plan) => {
               const pro = plan.id === 'pro'
               return (
@@ -288,6 +299,7 @@ function Landing() {
                   <div className="flex items-center justify-between">
                     <h3 className="font-brand text-2xl font-extrabold">{plan.name}</h3>
                     {pro && <span className="rounded-full bg-sun px-3 py-1 text-xs font-bold text-ink">Best for brands</span>}
+                    {plan.id === 'free' && <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">No card needed</span>}
                   </div>
                   <p className="mt-4">
                     <span className="font-brand text-5xl font-extrabold">{naira(plan.price)}</span>
@@ -310,7 +322,7 @@ function Landing() {
                 </div>
               )
             })}
-            {plans?.failed && <p className="text-center text-slate-500 md:col-span-2">Prices couldn't load. Please refresh.</p>}
+            {plans?.failed && <p className="text-center text-slate-500 md:col-span-3">Prices couldn't load. Please refresh.</p>}
           </div>
         </div>
       </section>

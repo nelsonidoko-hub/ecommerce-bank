@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ExclamationTriangleIcon } from '@heroicons/react/24/outline'
+import { ExclamationTriangleIcon, LockClosedIcon } from '@heroicons/react/24/outline'
+import { Link } from 'react-router-dom'
 import ThemePreview from '../ThemePreview'
 import { useAllTemplates, previewTheme } from '../../platform/usePlatformData'
 import {
@@ -18,8 +19,12 @@ import {
 export const EMPTY_THEME = { template: 'classic', brandColor: '', headingFont: '', bodyFont: '', radius: '', addLabel: '', buyLabel: '' }
 const inputClass = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm'
 
+// Is this template locked for the shop's plan? freeTemplates: null = every
+// template allowed; a list = only those (Free plan). The live one is always kept.
+export const templateLocked = (id, freeTemplates, liveTemplate) => Boolean(freeTemplates) && id !== liveTemplate && !freeTemplates.includes(id)
+
 // Template, colour, fonts and corners. Controlled: value + onChange(theme).
-function ThemeEditor({ value, onChange, liveTemplate, onUseHomepage, homepageBusy = false }) {
+function ThemeEditor({ value, onChange, liveTemplate, onUseHomepage, homepageBusy = false, freeTemplates = null }) {
   const theme = { ...EMPTY_THEME, ...value }
   const [hex, setHex] = useState(theme.brandColor)
   useEffect(() => setHex(theme.brandColor), [theme.brandColor])
@@ -46,6 +51,7 @@ function ThemeEditor({ value, onChange, liveTemplate, onUseHomepage, homepageBus
         <div className="grid grid-cols-2 gap-3">
           {templates.map((t) => {
             const selected = theme.template === t.id
+            const locked = templateLocked(t.id, freeTemplates, liveTemplate)
             return (
               <button
                 key={t.id}
@@ -59,12 +65,23 @@ function ThemeEditor({ value, onChange, liveTemplate, onUseHomepage, homepageBus
                 <span className="mt-1.5 flex items-center justify-between gap-1 text-xs font-semibold text-gray-900">
                   {t.label}
                   {liveTemplate === t.id && <span className="rounded-full bg-green-100 px-1.5 py-0.5 text-[10px] font-medium text-green-700">Live</span>}
+                  {locked && (
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                      <LockClosedIcon className="h-3 w-3" /> Basic
+                    </span>
+                  )}
                 </span>
                 <span className="block text-[10px] text-gray-400">{t.bestFor}</span>
               </button>
             )
           })}
         </div>
+        {templateLocked(theme.template, freeTemplates, liveTemplate) && (
+          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            You can try this template in your draft, but publishing it needs the Basic or Pro plan. On Free you can use Classic, Minimal, Bold, Fresh and Catalog.{' '}
+            <Link to="/admin/billing" className="font-semibold underline">See plans</Link>
+          </p>
+        )}
         {onUseHomepage && (
           <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50 p-3 text-xs text-blue-900">
             <p>

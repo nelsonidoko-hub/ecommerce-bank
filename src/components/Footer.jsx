@@ -211,10 +211,10 @@ function Footer() {
 
           <p className={`text-sm ${tone.copy}`}>
             © {new Date().getFullYear()} {storeName}. All rights reserved.
-            {/* Basic plan shops carry a small credit line; Pro removes it */}
+            {/* Free plan shops carry a small credit line; Basic and Pro remove it */}
             {storeStatus?.poweredBy && (
-              <a href={platformUrl('/')} className="block text-xs opacity-70 hover:underline">
-                Powered by {PLATFORM_NAME}
+              <a href={platformUrl('/?ref=footer')} className="block text-xs opacity-70 hover:underline">
+                Built with {PLATFORM_NAME}
               </a>
             )}
           </p>

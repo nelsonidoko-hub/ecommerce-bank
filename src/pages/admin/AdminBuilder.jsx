@@ -7,7 +7,7 @@ import { setCachedSettings, useSettings } from '../../hooks/useSettings'
 import { useStoreStatus } from '../../hooks/useStoreStatus'
 import { shopHref } from '../../utils/storeContext'
 import SectionList from '../../components/builder/SectionList'
-import ThemeEditor, { themeBlocked } from '../../components/builder/ThemeEditor'
+import ThemeEditor, { themeBlocked, templateLocked } from '../../components/builder/ThemeEditor'
 import MyTemplates from '../../components/builder/MyTemplates'
 
 const TABS = [
@@ -36,7 +36,8 @@ function AdminBuilder() {
 
   const { settings: live } = useSettings()
   const status = useStoreStatus()
-  const isPro = status?.manage?.plan === 'pro'
+  const isPro = (status?.manage?.effectivePlan || status?.manage?.plan) === 'pro'
+  const freeTemplates = status?.manage?.planDetails?.freeTemplates || null
 
   const frame = useRef(null)
   const latest = useRef(null)
@@ -162,7 +163,8 @@ function AdminBuilder() {
     return <p className="p-6 text-sm text-gray-500">{error || 'Loading the builder…'}</p>
   }
 
-  const blocked = themeBlocked(design.theme)
+  const lockedTemplate = templateLocked(design.theme?.template, freeTemplates, live?.theme?.template)
+  const blocked = themeBlocked(design.theme) || lockedTemplate
   const unpublished = hasDraft || save === 'saving'
   const saveText = { saving: 'Saving…', saved: 'Draft saved', error: 'Not saved', idle: hasDraft ? 'Draft saved' : 'Up to date' }[save]
 
@@ -191,6 +193,7 @@ function AdminBuilder() {
             onChange={(theme) => change({ ...design, theme })}
             onUseHomepage={applyTemplateHomepage}
             homepageBusy={homepageBusy}
+            freeTemplates={freeTemplates}
           />
         )}
 
@@ -230,7 +233,7 @@ function AdminBuilder() {
           type="button"
           onClick={publish}
           disabled={!unpublished || blocked || Boolean(busy)}
-          title={blocked ? 'Choose a darker brand colour first' : undefined}
+          title={lockedTemplate ? 'This template needs the Basic or Pro plan' : blocked ? 'Choose a darker brand colour first' : undefined}
           className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {busy === 'publish' ? 'Publishing…' : 'Publish changes'}

@@ -28,6 +28,7 @@ import {
   GlobeAltIcon,
   BuildingStorefrontIcon,
 } from '@heroicons/react/24/outline'
+import SetupBar from '../../components/admin/SetupBar'
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/admin', icon: Squares2X2Icon, end: true },
@@ -58,12 +59,12 @@ export function BillingBanner({ manage }) {
   let text = ''
   let tone = 'border-amber-200 bg-amber-50 text-amber-900'
   if (manage.state === 'trial' && daysLeft !== null && daysLeft <= 3) {
-    text = `Your free trial ends ${daysLeft === 0 ? 'today' : `in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`}. Choose a plan to stay open.`
+    text = `Your free trial ends ${daysLeft === 0 ? 'today' : `in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`}. After that you move to the Free plan (20 products, 5 templates).`
   } else if (manage.state === 'grace') {
-    text = `Your payment is overdue. Your shop closes on ${date} unless you pay.`
-  } else if (manage.state === 'paused') {
-    text = 'Your shop is paused and hidden from customers. Pay for a plan to reopen it.'
-    tone = 'border-red-200 bg-red-50 text-red-800'
+    text = `Your payment is overdue. Your shop moves to the Free plan on ${date} unless you pay.`
+  } else if (manage.state === 'free') {
+    text = 'You are on the Free plan. Upgrade to show more products and use every template.'
+    tone = 'border-indigo-200 bg-indigo-50 text-indigo-900'
   }
   if (!text) return null
   return (
@@ -248,6 +249,7 @@ function AdminLayout() {
         <main className="min-h-[calc(100vh-4rem)] p-4 sm:p-6">
           <BillingBanner manage={storeStatus?.manage} />
           <Outlet />
+          <SetupBar />
         </main>
       </div>
     </div>

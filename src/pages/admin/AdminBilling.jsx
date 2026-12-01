@@ -13,11 +13,12 @@ const STATE = {
   trial: ['Free trial', 'bg-green-100 text-green-800'],
   active: ['Active', 'bg-green-100 text-green-800'],
   grace: ['Payment overdue', 'bg-amber-100 text-amber-800'],
-  paused: ['Paused', 'bg-red-100 text-red-700'],
+  free: ['Free plan', 'bg-gray-100 text-gray-700'],
   suspended: ['Suspended', 'bg-red-100 text-red-700'],
 }
 const FEATURES = {
-  basic: ['All templates and the builder', 'LIMIT', 'Orders, customers, discount codes', 'Your shop address', 'Small "Powered by" line'],
+  free: ['FREE_LIMIT', '5 starter templates', 'Orders, customers, payments', 'Your shop address', '"Built with EhiStore" in the footer'],
+  basic: ['All templates and the builder', 'LIMIT', 'Newsletter and bookings', 'Your shop address', 'No platform branding'],
   pro: ['Everything in Basic', 'Unlimited products', 'Your own .com address', 'Staff accounts', 'Save your own templates', 'No platform branding'],
 }
 
@@ -151,14 +152,14 @@ function AdminBilling() {
       <section className="rounded-xl border border-gray-200 bg-white p-5">
         <div className="flex flex-wrap items-center gap-3">
           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${chip}`}>{label}</span>
-          <span className="text-sm font-medium capitalize text-gray-900">{b.plan} plan</span>
+          <span className="text-sm font-medium capitalize text-gray-900">{b.effectivePlan === 'free' ? 'Free' : b.plan} plan</span>
         </div>
         <p className="mt-3 text-sm text-gray-700">
           {b.state === 'draft' && `Publish your shop to start your ${b.trialDays}-day free trial. You can also pay now; your month starts when the trial ends.`}
           {b.state === 'trial' && `Free trial until ${day(b.trialEndsAt)}. Choose a plan any time; your paid month starts when the trial ends, so you lose no free days.`}
-          {b.state === 'active' && `Paid until ${day(b.currentPeriodEnd)}. ${b.autoRenew && b.card ? `We'll charge your card on that day${b.nextPlan ? ' for Basic' : ''}.` : 'Renew before then to stay open.'}`}
-          {b.state === 'grace' && `Your payment is overdue. The shop stays open until ${day(b.until)}, then it pauses. Pay now to avoid that.`}
-          {b.state === 'paused' && 'Your shop is hidden from customers. Nothing is deleted. Pay for a plan and it opens again straight away.'}
+          {b.state === 'active' && `Paid until ${day(b.currentPeriodEnd)}. ${b.autoRenew && b.card ? `We'll charge your card on that day${b.nextPlan ? ' for Basic' : ''}.` : 'Renew before then to keep your plan.'}`}
+          {b.state === 'grace' && `Your payment is overdue. Your plan stays until ${day(b.until)}, then the shop moves to the Free plan. Pay now to avoid that.`}
+          {b.state === 'free' && `Your shop is open on the Free plan: up to ${b.freeProductLimit} products on show and the 5 starter templates. Nothing is ever deleted. Choose Basic or Pro to unlock everything.`}
           {b.state === 'suspended' && 'Your shop has been switched off by the platform. Please contact support.'}
         </p>
 
@@ -179,15 +180,33 @@ function AdminBilling() {
             </label>
           </div>
         )}
-        {b.ready && b.card && (b.state === 'grace' || b.state === 'paused') && (
+        {b.ready && b.card && (b.state === 'grace' || b.state === 'free') && (
           <p className="mt-2 text-xs text-gray-500">Paying with a different card replaces the saved one.</p>
         )}
       </section>
 
       {/* Plans */}
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid gap-4 md:grid-cols-3">
+        <div className={`flex flex-col rounded-xl border bg-white p-5 ${b.effectivePlan === 'free' ? 'border-blue-600' : 'border-gray-200'}`}>
+          <h2 className="text-lg font-bold text-gray-900">Free</h2>
+          <p className="mt-1">
+            <span className="text-2xl font-bold text-gray-900">₦0</span>
+            <span className="text-sm text-gray-500"> / month</span>
+          </p>
+          <ul className="mt-4 flex-1 space-y-1.5">
+            {FEATURES.free.map((f) => (f === 'FREE_LIMIT' ? `Up to ${b.freeProductLimit} products` : f)).map((f) => (
+              <li key={f} className="flex gap-2 text-sm text-gray-700">
+                <CheckIcon className="h-5 w-5 shrink-0 text-green-600" />
+                {f}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 rounded-md bg-gray-50 py-2.5 text-center text-xs font-medium text-gray-600">
+            {b.effectivePlan === 'free' ? 'Your plan now' : 'Where your shop goes if a plan ends'}
+          </p>
+        </div>
         {['basic', 'pro'].map((plan) => (
-          <div key={plan} className={`flex flex-col rounded-xl border bg-white p-5 ${b.plan === plan ? 'border-blue-600' : 'border-gray-200'}`}>
+          <div key={plan} className={`flex flex-col rounded-xl border bg-white p-5 ${b.plan === plan && b.effectivePlan !== 'free' ? 'border-blue-600' : 'border-gray-200'}`}>
             <h2 className="text-lg font-bold text-gray-900">{plan === 'pro' ? 'Pro' : 'Basic'}</h2>
             <p className="mt-1">
               <span className="text-2xl font-bold text-gray-900">{naira(b.prices[plan])}</span>

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { CheckCircleIcon, RocketLaunchIcon } from '@heroicons/react/24/solid'
 import { getSetup, publishStore, removeSampleProducts, keepSampleProducts } from '../../services/storeService'
 import { loadStoreStatus } from '../../hooks/useStoreStatus'
+import { startGuide } from './SetupBar'
 
 const day = (d) => new Date(d).toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -14,6 +15,7 @@ function SetupChecklist() {
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const navigate = useNavigate()
 
   useEffect(() => {
     getSetup()
@@ -98,6 +100,18 @@ function SetupChecklist() {
             {!setup.published && ` Publishing starts your ${setup.trialDays}-day free trial.`}
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            const first = setup.steps.find((s) => !s.done)
+            startGuide(first?.id || null)
+            if (first?.link) navigate(first.link)
+          }}
+          className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-800 hover:bg-indigo-100"
+        >
+          {done === 0 ? 'Start setup' : 'Continue setup'}
+        </button>
         {!setup.published && (
           <button
             type="button"
@@ -109,6 +123,7 @@ function SetupChecklist() {
             {busy === 'publish' ? 'Publishing…' : 'Publish shop'}
           </button>
         )}
+        </div>
       </div>
 
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-100">
@@ -153,7 +168,7 @@ function SetupChecklist() {
               )
             ) : (
               !step.done && step.link && (
-                <Link to={step.link} className="ml-auto text-xs font-semibold text-blue-600 hover:underline">
+                <Link to={step.link} onClick={() => startGuide(step.id)} className="ml-auto text-xs font-semibold text-blue-600 hover:underline">
                   Go
                 </Link>
               )
