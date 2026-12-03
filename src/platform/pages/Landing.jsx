@@ -13,7 +13,7 @@ import { TEMPLATE_LIST } from '../../utils/themes'
 import { useAllTemplates, previewTheme, usePlans, useDemos, naira } from '../usePlatformData'
 import { PLATFORM_NAME, PLATFORM_DOMAIN } from '../../utils/storeContext'
 import { BrandMark } from '../PlatformLayout'
-
+import Support from './Support'
 // The kinds of business the platform is for (each a soft colour of its own)
 const FOR = [
   ['Fashion', 'bg-orange-100 text-orange-900'],
@@ -326,6 +326,13 @@ function Landing() {
           </div>
         </div>
       </section>
+
+      {/* Support */}
+      <Support embedded />
+      {/* <Support email={supportEmail} whatsapp={supportWhatsApp} /> */}
+      
+      {/* FAQ */} 
+
 
       {/* Final call */}
       <section className="mx-auto flex max-w-6xl flex-col items-center px-4 py-20 text-center sm:px-6">

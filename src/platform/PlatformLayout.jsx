@@ -57,6 +57,7 @@ function PlatformLayout() {
             <NavLink to="/market" className={navClass}>Market</NavLink>
             <NavLink to="/templates" className={navClass}>Templates</NavLink>
             <a href="/#pricing" className="text-sm font-medium text-slate-600 hover:text-slate-900">Pricing</a>
+            <NavLink to="/support" className={navClass}>Support</NavLink>
             {account ? (
               <>
                 <NavLink to="/dashboard" className={navClass}>My shops</NavLink>
@@ -84,6 +85,7 @@ function PlatformLayout() {
             <Link to="/market" onClick={() => setOpen(false)}>Market Square</Link>
             <Link to="/templates" onClick={() => setOpen(false)}>Templates</Link>
             <a href="/#pricing" onClick={() => setOpen(false)}>Pricing</a>
+            <Link to="/support" onClick={() => setOpen(false)}>Support</Link>
             {account ? (
               <>
                 <Link to="/dashboard" onClick={() => setOpen(false)}>My shops</Link>
@@ -114,6 +116,7 @@ function PlatformLayout() {
             <Link to="/market" className="hover:text-slate-900">Market Square</Link>
             <Link to="/templates" className="hover:text-slate-900">Templates</Link>
             <a href="/#pricing" className="hover:text-slate-900">Pricing</a>
+            <Link to="/support" className="hover:text-slate-900">Support</Link>
             <Link to="/login" className="hover:text-slate-900">Log in</Link>
             <Link to="/terms" className="hover:text-slate-900">Terms</Link>
             <Link to="/acceptable-use" className="hover:text-slate-900">Acceptable use</Link>

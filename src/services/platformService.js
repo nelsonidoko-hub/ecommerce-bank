@@ -52,3 +52,7 @@ export const forgotPassword = async (email) => (await axios.post(`${API}/forgot-
 // acceptTerms: for a shop the founder made for you (invite link), the first time
 export const resetPassword = async (token, password, acceptTerms) =>
   (await axios.post(`${API}/reset-password`, { token, password, ...(acceptTerms ? { acceptTerms: true } : {}) })).data
+
+// Support page: { email, whatsapp, topics, formOn }
+export const getSupportInfo = async () => (await axios.get(`${API}/support`)).data
+export const sendSupportMessage = async (data) => (await axios.post(`${API}/support`, data)).data

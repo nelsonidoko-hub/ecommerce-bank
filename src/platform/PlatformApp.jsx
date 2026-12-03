@@ -11,6 +11,7 @@ import NewShop from './pages/NewShop'
 import PlatformForgot from './pages/PlatformForgot'
 import PlatformReset from './pages/PlatformReset'
 import { Terms, AcceptableUse } from './pages/Legal'
+import Support from './pages/Support'
 import FounderHome from './pages/founder/FounderHome'
 import FounderShop from './pages/founder/FounderShop'
 import Market from './pages/Market'
@@ -48,6 +49,7 @@ function PlatformApp() {
         <Route path="/studio" element={<StudioList />} />
         <Route path="/studio/new" element={<StudioEditor />} />
         <Route path="/studio/:id" element={<StudioEditor />} />
+        <Route path="/support" element={<Support />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/acceptable-use" element={<AcceptableUse />} />
         <Route path="/founder" element={<FounderHome />} />

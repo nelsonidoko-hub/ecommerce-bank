@@ -7,6 +7,7 @@ import BrandMark from '../../components/BrandMark'
 
 import {
   Squares2X2Icon,
+  QuestionMarkCircleIcon,
   ShoppingBagIcon,
   ClipboardDocumentListIcon,
   UsersIcon,
@@ -158,6 +159,17 @@ function AdminLayout() {
         >
           <Squares2X2Icon className="h-5 w-5 shrink-0" />
           All my shops
+        </a>
+
+        {/* Help from the platform team */}
+        <a
+          href={platformUrl('/support')}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+        >
+          <QuestionMarkCircleIcon className="h-5 w-5 shrink-0" />
+          Help &amp; support
         </a>
 
         <button
