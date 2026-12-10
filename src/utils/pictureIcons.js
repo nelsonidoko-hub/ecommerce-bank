@@ -418,9 +418,8 @@ PREVIEW_SETS.services = {
   menu: ['Solar packages', 'Equipment'],
   banner: 'Clean, reliable power',
   products: [
-    ['3.2kVA Solar Package', '₦1,675,000', '5 panels, 2 batteries…'],
+    ['3.2kVA Solar Package', '₦1,675,000', '5 × 460W solar panels…'],
     ['4kVA Lithium Solar Package', '₦2,390,000', '5 panels, lithium…'],
-    ['6kVA Lithium Solar Package', '₦3,950,000', '8 panels, 10kWh…'],
     ['460W Solar Panel', '₦145,000', 'Monocrystalline…'],
     ['5kWh Lithium Battery', '₦1,150,000', 'Long-life LiFePO4…'],
     ['Solar Street Light', '₦85,000', 'Charges by day…'],

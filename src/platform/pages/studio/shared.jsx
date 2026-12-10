@@ -79,8 +79,8 @@ export const PART_LABELS = {
   },
   footer: { dark: ['Dark', 'Dark footer'], light: ['Light', 'Light footer'] },
   radius: { square: 'Square', soft: 'Slightly rounded', round: 'Very rounded' },
-  headingFont: { poppins: 'Poppins (modern)', epilogue: 'Epilogue (clean)', anton: 'Anton (tall and bold)', playfair: 'Playfair (elegant serif)' },
-  bodyFont: { epilogue: 'Epilogue', poppins: 'Poppins' },
+  headingFont: { poppins: 'Poppins (modern)', epilogue: 'Epilogue (clean)', anton: 'Anton (tall and bold)', playfair: 'Playfair (elegant serif)', jakarta: 'Plus Jakarta Sans (sharp)' },
+  bodyFont: { epilogue: 'Epilogue', poppins: 'Poppins', jakarta: 'Plus Jakarta Sans' },
   headingWeight: { 0: 'Template default', 400: 'Regular', 500: 'Medium', 600: 'Semi-bold', 700: 'Bold', 800: 'Extra bold' },
 }
 

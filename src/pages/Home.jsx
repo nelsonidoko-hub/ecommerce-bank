@@ -196,7 +196,7 @@ function Home() {
     return (
       <div>
         {loader}
-        <PackHome settings={settings} sections={sections} renderSection={render} products={{ newest, bestSellers }} productsFor={productsFor} />
+        <PackHome settings={settings} sections={sections} renderSection={render} products={{ newest, bestSellers }} productsFor={productsFor} onHeroReady={() => setHeroReady(true)} />
       </div>
     )
   }

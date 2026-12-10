@@ -15,6 +15,7 @@ export const FONT_STACKS = {
   epilogue: '"Epilogue", sans-serif',
   anton: '"Anton", sans-serif',
   playfair: '"Playfair Display", serif',
+  jakarta: '"Plus Jakarta Sans", sans-serif',
 }
 
 export const FONT_LABELS = {
@@ -22,10 +23,11 @@ export const FONT_LABELS = {
   epilogue: 'Epilogue (clean)',
   anton: 'Anton (tall and bold)',
   playfair: 'Playfair Display (elegant serif)',
+  jakarta: 'Plus Jakarta Sans (sharp and corporate)',
 }
 
-export const HEADING_FONTS = ['poppins', 'epilogue', 'anton', 'playfair']
-export const BODY_FONTS = ['epilogue', 'poppins']
+export const HEADING_FONTS = ['poppins', 'epilogue', 'anton', 'playfair', 'jakarta']
+export const BODY_FONTS = ['epilogue', 'poppins', 'jakarta']
 
 export const RADIUS_LABELS = { square: 'Square', soft: 'Soft', round: 'Rounded' }
 
@@ -240,12 +242,12 @@ export const TEMPLATES = {
     brand: '#c2410c',
     ink: '#0b1340',
     surface: '',
-    headingFont: 'poppins',
-    bodyFont: 'poppins',
+    headingFont: 'jakarta',
+    bodyFont: 'jakarta',
     radius: 'soft',
     uppercase: false,
-    headingWeight: 700,
-    layout: { card: 'standard', grid: 'grid', columns: 3, footer: 'dark', hero: 'full', search: false, nav: 'standard', home: 'services' },
+    headingWeight: 800,
+    layout: { card: 'standard', grid: 'grid', columns: 3, footer: 'dark', hero: 'full', search: false, nav: 'services', home: 'services' },
   },
 }
 

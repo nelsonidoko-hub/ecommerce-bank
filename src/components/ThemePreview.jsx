@@ -86,6 +86,39 @@ function ThemePreview({ theme, compact = false }) {
   const nav = ['centered', 'search'].includes(layout.nav) ? layout.nav : 'standard'
   const home = layout.home
 
+  // The Services homepage (storefront/packs/services): its own menu, a dark
+  // full-width banner, a promises strip and package cards
+  if (home === 'services') {
+    const box = (i) => (products[i]?.photo ? photoStyle(products[i].photo) : pictureStyle)
+    return (
+      <div className={`${themeClasses(resolved)} ${text} pointer-events-none select-none overflow-hidden border border-gray-200 bg-white text-gray-900`} style={style} aria-hidden="true">
+        <div className={`flex items-center justify-between border-b border-gray-100 ${pad}`}>
+          <span className="font-poppins font-extrabold">YOUR STORE</span>
+          <span className={`rounded-md bg-gray-900 font-bold text-white ${compact ? 'px-1.5 py-0.5 text-[7px]' : 'px-3 py-1.5'}`}>Get a free quote</span>
+        </div>
+        <div className={`relative bg-gray-900 text-white ${compact ? 'px-2 py-4' : 'px-6 py-12'}`} style={photos.hero ? { ...photoStyle(photos.hero), boxShadow: 'inset 0 0 0 999px rgba(11,19,64,0.6)' } : undefined}>
+          <h2 className={`font-poppins max-w-[70%] font-extrabold leading-tight ${headline}`}>{set.banner}</h2>
+          <span className={`mt-2 inline-block rounded-md bg-blue-600 font-bold text-white ${compact ? 'px-1.5 py-0.5 text-[7px]' : 'px-4 py-2'}`}>Book a free inspection</span>
+        </div>
+        <div className={`grid grid-cols-3 bg-gray-900 text-white/80 ${compact ? 'gap-1 px-2 py-1 text-[6px]' : 'gap-3 px-6 py-3 text-xs'}`} style={{ borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+          <span>Free inspection</span>
+          <span>Labour included</span>
+          <span>After-care</span>
+        </div>
+        <div className={`grid grid-cols-3 bg-gray-50 ${compact ? 'gap-1 p-2' : 'gap-3 p-5'}`}>
+          <div className="rounded-md" style={box(0)} />
+          {products.slice(0, 2).map((p, i) => (
+            <div key={p.name} className={`rounded-md ${i === 1 ? 'bg-gray-900 text-white' : 'border border-gray-200 bg-white'} ${compact ? 'p-1' : 'p-3'}`}>
+              <p className="font-poppins truncate font-bold">{p.name}</p>
+              <p className={`font-extrabold ${compact ? 'text-[9px]' : 'text-lg'}`}>{p.price}</p>
+              <span className={`mt-1 block rounded text-center font-bold ${i === 1 ? 'bg-blue-600 text-white' : 'border border-gray-900'} ${compact ? 'text-[6px]' : 'py-1 text-[10px]'}`}>Request</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   const footerClass =
     layout.footer === 'light'
       ? 'border-t border-gray-200 bg-white text-gray-500'
