@@ -32,6 +32,7 @@ export const PICTURE_ICONS = [
   [/kettle|tea/i, "☕"],
   [/blender/i, "🥤"],
   [/fan\b/i, "🌀"],
+  [/street light/i, "☀️"],
   [/bulb|lamp|light/i, "💡"],
   [/towel/i, "🛁"],
   [/storage|container/i, "🥡"],
@@ -42,6 +43,8 @@ export const PICTURE_ICONS = [
   [/lotion|cream|serum|butter|soap|oil|cleanser/i, "🧴"],
   [/earbud|headphone|earphone/i, "🎧"],
   [/speaker/i, "🔊"],
+  [/solar|inverter|panel|kva/i, "☀️"],
+  [/transformer|wiring|electrical/i, "⚡"],
   [/power bank|battery/i, "🔋"],
   [/watch/i, "⌚"],
   [/phone|case/i, "📱"],
@@ -410,4 +413,16 @@ PREVIEW_SETS.bloom = {
       "Old-school basketball…"
     ]
   ]
+}
+PREVIEW_SETS.services = {
+  menu: ['Solar packages', 'Equipment'],
+  banner: 'Clean, reliable power',
+  products: [
+    ['3.2kVA Solar Package', '₦1,675,000', '5 panels, 2 batteries…'],
+    ['4kVA Lithium Solar Package', '₦2,390,000', '5 panels, lithium…'],
+    ['6kVA Lithium Solar Package', '₦3,950,000', '8 panels, 10kWh…'],
+    ['460W Solar Panel', '₦145,000', 'Monocrystalline…'],
+    ['5kWh Lithium Battery', '₦1,150,000', 'Long-life LiFePO4…'],
+    ['Solar Street Light', '₦85,000', 'Charges by day…'],
+  ],
 }

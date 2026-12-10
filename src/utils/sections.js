@@ -118,6 +118,73 @@ export const SECTION_TYPES = {
       { name: 'buttonLabel', label: 'Button text (empty = your booking button text)', kind: 'text', max: 40 },
     ],
   },
+  // For service businesses (the Services template), usable in any template
+  services: {
+    label: 'Our services',
+    description: 'What you do, each with a photo and a short line. Up to 8.',
+    defaults: {
+      title: 'What we do',
+      text: '',
+      items: [
+        { image: '', name: 'Installation', text: 'Done properly, tested and explained.' },
+        { image: '', name: 'Maintenance', text: 'Regular checks and quick repairs.' },
+        { image: '', name: 'Consultation', text: 'We visit, listen and advise.' },
+      ],
+    },
+    fields: [
+      { name: 'title', label: 'Title', kind: 'text', max: 120 },
+      { name: 'text', label: 'Small text under the title', kind: 'text', max: 300 },
+      { name: 'items', label: 'Services', kind: 'list', max: 8, of: [{ name: 'image', label: 'Photo', kind: 'image' }, { name: 'name', label: 'Name', kind: 'text', max: 80 }, { name: 'text', label: 'Short description', kind: 'textarea', max: 300 }] },
+    ],
+  },
+  highlights: {
+    label: 'Highlights strip',
+    description: 'A dark strip of up to 4 short promises, best right under the banner.',
+    defaults: {
+      items: [
+        { name: 'Free consultation', text: 'Before any quote' },
+        { name: 'Fast response', text: 'We reply the same day' },
+        { name: 'Guaranteed work', text: 'We fix it if it fails' },
+      ],
+    },
+    fields: [{ name: 'items', label: 'Promises', kind: 'list', max: 4, of: [{ name: 'name', label: 'Promise', kind: 'text', max: 60 }, { name: 'text', label: 'Small text', kind: 'text', max: 120 }] }],
+  },
+  steps: {
+    label: 'How it works',
+    description: 'Numbered steps from first contact to finished job. Up to 6.',
+    defaults: {
+      title: 'How it works',
+      items: [
+        { name: 'Get in touch', text: 'Call, WhatsApp or send the form.' },
+        { name: 'We visit', text: 'We see the job and give one clear price.' },
+        { name: 'Job done', text: 'We do the work and make sure you are happy.' },
+      ],
+    },
+    fields: [
+      { name: 'title', label: 'Title', kind: 'text', max: 120 },
+      { name: 'items', label: 'Steps', kind: 'list', max: 6, of: [{ name: 'name', label: 'Step', kind: 'text', max: 80 }, { name: 'text', label: 'Short description', kind: 'textarea', max: 300 }] },
+    ],
+  },
+  gallery: {
+    label: 'Photo gallery',
+    description: 'Photos of your work. Up to 12.',
+    defaults: { title: 'Our recent work', items: [{ image: '', caption: '' }, { image: '', caption: '' }, { image: '', caption: '' }] },
+    fields: [
+      { name: 'title', label: 'Title', kind: 'text', max: 120 },
+      { name: 'items', label: 'Photos', kind: 'list', max: 12, of: [{ name: 'image', label: 'Photo', kind: 'image' }, { name: 'caption', label: 'Caption (optional)', kind: 'text', max: 80 }] },
+    ],
+  },
+  quote: {
+    label: 'Quote request',
+    description: 'A short form. Visitors fill it in and it opens WhatsApp with their details typed in. Uses the number in Settings.',
+    defaults: { heading: 'Request a quote', text: "Tell us what you need and we'll get back to you.", options: '', buttonLabel: 'Send on WhatsApp' },
+    fields: [
+      { name: 'heading', label: 'Heading', kind: 'text', max: 120 },
+      { name: 'text', label: 'Text', kind: 'text', max: 300 },
+      { name: 'options', label: 'Choices for the what-do-you-need list (separate with commas)', kind: 'textarea', max: 600 },
+      { name: 'buttonLabel', label: 'Button text', kind: 'text', max: 40 },
+    ],
+  },
 }
 
 export const ADDABLE_TYPES = Object.keys(SECTION_TYPES)

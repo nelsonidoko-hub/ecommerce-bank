@@ -8,5 +8,6 @@
 import spotlight from './spotlight'
 import furnish from './furnish'
 import bloom from './bloom'
+import services from './services'
 
-export const PACKS = [spotlight, furnish, bloom]
+export const PACKS = [spotlight, furnish, bloom, services]

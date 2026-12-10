@@ -231,6 +231,22 @@ export const TEMPLATES = {
     headingWeight: 600,
     layout: { card: 'spec', grid: 'grid', columns: 3, footer: 'light', hero: 'none', search: false, nav: 'search', home: 'bloom' },
   },
+  // storefront/packs/services
+  services: {
+    id: 'services',
+    label: 'Services',
+    bestFor: 'Service businesses: solar and electrical installers, cleaners, repairers',
+    description: 'A full-screen banner (photo or video), a dark strip of promises, your services with photos, packages with a "Request this package" button, numbered steps, a photo gallery and a quote form that sends to your WhatsApp. Deep navy with an orange accent.',
+    brand: '#c2410c',
+    ink: '#0b1340',
+    surface: '',
+    headingFont: 'poppins',
+    bodyFont: 'poppins',
+    radius: 'soft',
+    uppercase: false,
+    headingWeight: 700,
+    layout: { card: 'standard', grid: 'grid', columns: 3, footer: 'dark', hero: 'full', search: false, nav: 'standard', home: 'services' },
+  },
 }
 
 // Every template's structure: the 8 originals use the standard menu and
@@ -279,6 +295,7 @@ const STRUCTURE = {
   atelier: { rows: 'spotlight', product: 'sticky', listing: 'large', quotes: 'plain', density: 'airy' },
   furnish: { rows: 'slider', product: 'classic', listing: 'large', quotes: 'single', density: 'airy' },
   bloom: { categories: 'chips', listing: 'chips', product: 'classic' },
+  services: { rows: 'grid', product: 'wide', listing: 'large', quotes: 'cards', density: 'normal' },
 }
 for (const t of Object.values(TEMPLATES)) t.layout = { ...LAYOUT_DEFAULTS, ...STRUCTURE[t.id], ...t.layout }
 
@@ -298,6 +315,7 @@ const WORDS = {
   atelier: { add: 'Add to bag', buy: 'Buy now' },
   furnish: { add: 'Add to cart', buy: 'Buy now' },
   bloom: { add: 'Add to Cart', buy: 'Buy now' },
+  services: { add: 'Add to order', buy: 'Order now' },
 }
 for (const t of Object.values(TEMPLATES)) t.words = { ...DEFAULT_WORDS, ...WORDS[t.id] }
 // A button word: plain text, short (the server checks the same)

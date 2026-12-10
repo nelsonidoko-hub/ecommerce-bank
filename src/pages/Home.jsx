@@ -12,6 +12,7 @@ import {
   WhatsAppSection,
   CategoryStrip,
 } from '../components/sections/Sections'
+import { ServicesSection, HighlightsSection, StepsSection, GallerySection, QuoteSection } from '../components/sections/ServiceSections'
 import { getProducts, getProductsByCategory, getBestSellers } from '../services/productService'
 import { useSettings } from '../hooks/useSettings'
 import { homeSectionsOf } from '../utils/sections'
@@ -165,6 +166,18 @@ function Home() {
         return <NewsletterSection key={section.id} data={data} features={settings.features} isPreview={settings.isPreview} />
       case 'booking':
         return <BookingSection key={section.id} data={data} features={settings.features} isPreview={settings.isPreview} />
+      case 'services':
+        return <ServicesSection key={section.id} data={data} />
+      case 'highlights':
+        return <HighlightsSection key={section.id} data={data} />
+      case 'steps':
+        return <StepsSection key={section.id} data={data} />
+      case 'gallery':
+        return <GallerySection key={section.id} data={data} />
+      case 'quote':
+        return (
+          <QuoteSection key={section.id} data={data} whatsappNumber={settings.whatsappNumber} contactPhone={settings.contactPhone} address={settings.address} isPreview={settings.isPreview} />
+        )
       default:
         return null // a type this version doesn't know yet
     }
