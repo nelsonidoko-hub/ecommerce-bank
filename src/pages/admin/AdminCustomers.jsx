@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { getAllCustomers } from '../../services/authService'
 import { getOrdersByUserId } from '../../services/orderService'
+import { formatMoney } from '../../utils/money'
 
 function AdminCustomers() {
   const { user } = useAuth()
@@ -86,7 +87,7 @@ function AdminCustomers() {
           </div>
           <div className="border rounded-lg p-4">
             <p className="text-xs text-gray-500 uppercase">Total Spent</p>
-            <p className="text-2xl font-bold">₦{totalSpent.toLocaleString()}</p>
+            <p className="text-2xl font-bold">{formatMoney(totalSpent)}</p>
           </div>
           <div className="border rounded-lg p-4">
             <p className="text-xs text-gray-500 uppercase">Joined</p>
@@ -120,7 +121,7 @@ function AdminCustomers() {
                     <td className="p-3 font-mono text-xs">{order._id.slice(-8)}</td>
                     <td className="p-3">{new Date(order.createdAt).toLocaleDateString()}</td>
                     <td className="p-3">{order.items.length} item(s)</td>
-                    <td className="p-3 font-semibold">₦{order.totalPrice.toLocaleString()}</td>
+                    <td className="p-3 font-semibold">{formatMoney(order.totalPrice, order.currency)}</td>
                     <td className="p-3 capitalize">{order.status}</td>
                   </tr>
                 ))}

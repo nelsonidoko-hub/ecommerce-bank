@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { getAllOrders, updateOrderStatus, markOrderPaid } from '../../services/orderService'
+import { formatMoney } from '../../utils/money'
 
 const STATUS_OPTIONS = ['pending', 'paid', 'shipped', 'delivered', 'cancelled']
 
@@ -41,7 +42,7 @@ function AdminOrders() {
 
   async function handleMarkPaid(order) {
     const how = order.paymentMethod === 'transfer' ? 'the bank transfer' : 'the payment'
-    if (!window.confirm(`Confirm you've received ${how} of ₦${order.totalPrice.toLocaleString()} for this order? The customer will be emailed.`)) return
+    if (!window.confirm(`Confirm you've received ${how} of ${formatMoney(order.totalPrice, order.currency)} for this order? The customer will be emailed.`)) return
     try {
       const updated = await markOrderPaid(order._id, user.token)
       setOrders((prev) => prev.map((o) => (o._id === order._id ? { ...o, ...updated } : o)))
@@ -169,7 +170,7 @@ function AdminOrders() {
         <div className="border rounded-lg p-3 sm:p-4">
           <p className="text-[11px] sm:text-xs text-gray-500 uppercase">Revenue</p>
           <p className="text-xl sm:text-2xl font-bold truncate">
-            ₦{totalRevenue.toLocaleString()}
+            {formatMoney(totalRevenue)}
           </p>
         </div>
       </div>
@@ -247,7 +248,7 @@ function AdminOrders() {
                         )}
                       </td>
                       <td className="p-3 font-semibold whitespace-nowrap">
-                        ₦{order.totalPrice.toLocaleString()}
+                        {formatMoney(order.totalPrice, order.currency)}
                       </td>
                       <td className="p-3 whitespace-nowrap">
                         <span
@@ -259,9 +260,12 @@ function AdminOrders() {
                         >
                           {order.isPaid ? 'Paid' : 'Unpaid'}
                         </span>
+                        {order.paymentProcessing && !order.isPaid && (
+                          <span className="mt-1 block text-[11px] font-medium text-amber-700">Bank payment clearing (3–5 days)</span>
+                        )}
                         {order.paymentMethod && order.paymentMethod !== 'paystack' && (
                           <span className="mt-1 block text-[11px] text-gray-500">
-                            {order.paymentMethod === 'transfer' ? 'Bank transfer' : 'On delivery'}
+                            {{ transfer: 'Bank transfer', delivery: 'On delivery', stripe: 'Card (Stripe)' }[order.paymentMethod] || order.paymentMethod}
                           </span>
                         )}
                         {!order.isPaid && ['transfer', 'delivery'].includes(order.paymentMethod) && (
@@ -324,7 +328,10 @@ function AdminOrders() {
                               ) : (
                                 <>
                                   <p className="text-sm text-gray-700">{order.shippingAddress?.address}</p>
-                                  <p className="text-sm text-gray-700">{order.shippingAddress?.city}</p>
+                                  <p className="text-sm text-gray-700">
+                                    {[order.shippingAddress?.apartment, order.shippingAddress?.city, order.shippingAddress?.state, order.shippingAddress?.postalCode].filter(Boolean).join(', ')}
+                                  </p>
+                                  {order.shippingAddress?.country && <p className="text-sm font-medium text-gray-900">{order.shippingAddress.country}</p>}
                                   <p className="text-sm text-gray-700">{order.shippingAddress?.phone}</p>
                                 </>
                               )}
@@ -359,7 +366,7 @@ function AdminOrders() {
                                         {item.name} ({item.size})
                                       </p>
                                       <p className="text-gray-500 text-xs">
-                                        Qty: {item.quantity} × ₦{item.price.toLocaleString()}
+                                        Qty: {item.quantity} × {formatMoney(item.price, order.currency)}
                                       </p>
                                     </div>
                                   </div>
@@ -372,29 +379,29 @@ function AdminOrders() {
                             <div className="mt-6 max-w-xs ml-auto text-sm space-y-1">
                               <div className="flex justify-between text-gray-600">
                                 <span>Subtotal</span>
-                                <span>₦{order.subtotal.toLocaleString()}</span>
+                                <span>{formatMoney(order.subtotal, order.currency)}</span>
                               </div>
                               {order.discountAmount > 0 && (
                                 <div className="flex justify-between text-green-700">
                                   <span>Discount{order.discountCode ? ` (${order.discountCode})` : ''}</span>
-                                  <span>-₦{order.discountAmount.toLocaleString()}</span>
+                                  <span>-{formatMoney(order.discountAmount, order.currency)}</span>
                                 </div>
                               )}
                               <div className="flex justify-between text-gray-600">
                                 <span>{isPickup ? 'Pickup' : 'Delivery'}</span>
                                 <span>
-                                  {order.shippingCost > 0 ? `₦${order.shippingCost.toLocaleString()}` : 'Free'}
+                                  {order.shippingCost > 0 ? `${formatMoney(order.shippingCost, order.currency)}` : 'Free'}
                                 </span>
                               </div>
                               {order.taxAmount > 0 && (
                                 <div className="flex justify-between text-gray-600">
                                   <span>Tax</span>
-                                  <span>₦{order.taxAmount.toLocaleString()}</span>
+                                  <span>{formatMoney(order.taxAmount, order.currency)}</span>
                                 </div>
                               )}
                               <div className="flex justify-between font-semibold border-t pt-1">
                                 <span>Total</span>
-                                <span>₦{order.totalPrice.toLocaleString()}</span>
+                                <span>{formatMoney(order.totalPrice, order.currency)}</span>
                               </div>
                             </div>
                           )}

@@ -1,3 +1,4 @@
+import { formatMoney } from './money'
 // How bookings read on screen: "Tuesday, 8 December" and "10:30 AM"
 export const longDate = (date) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
@@ -8,7 +9,7 @@ export const clock = (time) => {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }
 export const minutes = (n) => (n < 60 ? `${n} min` : `${Math.floor(n / 60)} hr${n >= 120 ? 's' : ''}${n % 60 ? ` ${n % 60} min` : ''}`)
-export const naira = (n) => `₦${Number(n || 0).toLocaleString('en-NG')}`
+export const naira = (n) => formatMoney(n)
 export const addDays = (date, n) => {
   const d = new Date(`${date}T12:00:00Z`)
   d.setUTCDate(d.getUTCDate() + n)

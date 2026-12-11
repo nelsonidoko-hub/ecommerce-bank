@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext'
 import ProductCard from '../components/ProductCard'
 import { useSettings } from '../hooks/useSettings'
 import { useStoreTheme } from '../hooks/useStoreTheme'
+import { formatMoney } from '../utils/money'
 
 function ProductDetail() {
   const { productId } = useParams()
@@ -109,9 +110,9 @@ function ProductDetail() {
       <p className="text-xs uppercase text-gray-400 tracking-wide">{settings.storeName}</p>
       <h2 className="text-2xl font-bold mt-1">{product.name}</h2>
       <p className="text-2xl font-bold text-gray-900 mt-3">
-        ₦{product.price.toLocaleString()}
+        {formatMoney(product.price)}
         {product.onSale && product.oldPrice > product.price && (
-          <span className="ml-3 text-lg font-normal text-gray-400 line-through">₦{product.oldPrice.toLocaleString()}</span>
+          <span className="ml-3 text-lg font-normal text-gray-400 line-through">{formatMoney(product.oldPrice)}</span>
         )}
       </p>
     </>

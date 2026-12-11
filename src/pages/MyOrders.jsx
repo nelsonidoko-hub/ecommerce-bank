@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getMyOrders } from '../services/orderService'
 import { STATUS_LABELS, STATUS_COLORS, orderRef } from '../utils/orderStatus'
+import { formatMoney } from '../utils/money'
 
 // For pickup orders the "shipped" and "delivered" steps mean something different
 const PICKUP_LABELS = { shipped: 'Ready for pickup', delivered: 'Collected' }
@@ -55,8 +56,8 @@ function MyOrders() {
                   </span>
                 </div>
                 <p className="text-sm text-gray-500">
-                  {new Date(o.createdAt).toLocaleDateString()} · {o.items.length} item(s) · ₦
-                  {o.totalPrice.toLocaleString()}
+                  {new Date(o.createdAt).toLocaleDateString()} · {o.items.length} item(s) ·{' '}
+                  {formatMoney(o.totalPrice, o.currency)}
                   {isPickup && <span className="ml-2 text-xs text-indigo-600">Store pickup</span>}
                   {o.isPreOrder && <span className="ml-2 text-xs text-amber-700">Pre-order</span>}
                 </p>

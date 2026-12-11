@@ -9,6 +9,8 @@ import AnnouncementBar from './AnnouncementBar'
 import { useStoreTheme } from '../hooks/useStoreTheme'
 import StoreGate from './StoreGate'
 import { packComponent, knownPart } from '../storefront/parts'
+import InstallPrompt from './InstallPrompt'
+import { TEMPLATES } from '../utils/themes'
 
 function PublicLayout() {
   // The wrapper carries the chosen template's colours, fonts and corners.
@@ -26,6 +28,12 @@ function PublicLayout() {
     if (settings?.storeName) document.title = settings.storeName
   }, [settings?.storeName])
 
+  // The phone's address bar (and the installed app's title bar) in the shop's colour
+  const brand = settings?.theme?.brandColor || TEMPLATES[settings?.theme?.template]?.brand || '#ffffff'
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', brand)
+  }, [brand])
+
   return (
     <div className={`${className} min-h-screen`} style={wrapperStyle}>
       {/* Visitors see "opening soon" while the shop isn't live; its owner sees a preview */}
@@ -36,6 +44,7 @@ function PublicLayout() {
         <WhatsAppWidget />
         <Outlet />
         <Footer />
+        <InstallPrompt name={settings?.storeName || 'this shop'} />
       </StoreGate>
     </div>
   )

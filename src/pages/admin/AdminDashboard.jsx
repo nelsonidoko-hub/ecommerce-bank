@@ -11,8 +11,9 @@ import { useSettings } from '../../hooks/useSettings'
 import { shopHref } from '../../utils/storeContext'
 import { clock, STATUS } from '../../utils/bookingFormat'
 import { ArrowTopRightOnSquareIcon, CalendarDaysIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outline'
+import { formatMoney } from '../../utils/money'
 
-const naira = (n) => `₦${Number(n || 0).toLocaleString('en-NG')}`
+const naira = (n) => formatMoney(n)
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 const todayKey = () => {
   const d = new Date()

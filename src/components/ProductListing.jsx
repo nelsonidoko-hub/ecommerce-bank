@@ -5,6 +5,7 @@ import ProductCard from './ProductCard'
 import StoreSearchBar from './StoreSearchBar'
 import { useStoreTheme } from '../hooks/useStoreTheme'
 import { getCategories } from '../services/categoryService'
+import { formatMoney, shopCurrency } from '../utils/money'
 
 // The Shop and category pages. The filters are the same everywhere; the
 // template decides how the page is laid out (layout.listing):
@@ -13,13 +14,20 @@ import { getCategories } from '../services/categoryService'
 //   chips     tappable price chips and category chips (phones, food)
 //   large     two big photos per row and a quiet filter line (fashion)
 
-export const PRICE_RANGES = [
-  ['all', 'All prices'],
-  ['0-5000', 'Under ₦5,000'],
-  ['5000-15000', '₦5,000 - ₦15,000'],
-  ['15000-50000', '₦15,000 - ₦50,000'],
-  ['50000-', 'Above ₦50,000'],
-]
+// Price filters in the shop's currency: naira steps, or small steps for
+// dollars, euros and pounds
+export function priceRanges() {
+  const steps = shopCurrency() === 'NGN' ? [5000, 15000, 50000] : [25, 50, 100]
+  const m = (n) => formatMoney(n)
+  return [
+    ['all', 'All prices'],
+    [`0-${steps[0]}`, `Under ${m(steps[0])}`],
+    [`${steps[0]}-${steps[1]}`, `${m(steps[0])} - ${m(steps[1])}`],
+    [`${steps[1]}-${steps[2]}`, `${m(steps[1])} - ${m(steps[2])}`],
+    [`${steps[2]}-`, `Above ${m(steps[2])}`],
+  ]
+}
+export const PRICE_RANGES = priceRanges()
 const SORTS = [
   ['newest', 'Newest'],
   ['price-low', 'Price: Low to High'],
@@ -134,7 +142,7 @@ function ProductListing({ title, products, loading, current = '', emptyText = 'N
             <details className="rounded-md border border-gray-200 bg-white px-4 py-3">
               <summary className="cursor-pointer text-sm font-medium text-gray-900">Filter by price and stock</summary>
               <div className="mt-3">
-                {PRICE_RANGES.map(([v, label]) => radio('price-phone', v, label, priceRange === v, setPriceRange))}
+                {priceRanges().map(([v, label]) => radio('price-phone', v, label, priceRange === v, setPriceRange))}
                 <StockToggle checked={inStockOnly} onChange={setInStockOnly} className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-gray-700" />
               </div>
             </details>
@@ -161,7 +169,7 @@ function ProductListing({ title, products, loading, current = '', emptyText = 'N
             )}
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Price</p>
-              {PRICE_RANGES.map(([v, label]) => radio('price', v, label, priceRange === v, setPriceRange))}
+              {priceRanges().map(([v, label]) => radio('price', v, label, priceRange === v, setPriceRange))}
             </div>
             <StockToggle checked={inStockOnly} onChange={setInStockOnly} className="flex cursor-pointer items-center gap-2 text-sm text-gray-700" />
           </aside>
@@ -194,7 +202,7 @@ function ProductListing({ title, products, loading, current = '', emptyText = 'N
           </div>
         )}
         <div className="scrollbar-none mb-8 flex items-center gap-2 overflow-x-auto border-b pb-4">
-          {PRICE_RANGES.map(([v, label]) => (
+          {priceRanges().map(([v, label]) => (
             <button key={v} type="button" onClick={() => setPriceRange(v)} className={chip(priceRange === v)}>
               {label}
             </button>
@@ -218,7 +226,7 @@ function ProductListing({ title, products, loading, current = '', emptyText = 'N
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-y border-gray-200 py-3">
             <SortSelect value={sortBy} onChange={setSortBy} className={quiet} />
             <select value={priceRange} onChange={(e) => setPriceRange(e.target.value)} className={quiet} aria-label="Price">
-              {PRICE_RANGES.map(([v, label]) => (
+              {priceRanges().map(([v, label]) => (
                 <option key={v} value={v}>
                   {label}
                 </option>
@@ -241,7 +249,7 @@ function ProductListing({ title, products, loading, current = '', emptyText = 'N
       <div className="mb-8 flex flex-wrap gap-4 border-b pb-4">
         <SortSelect value={sortBy} onChange={setSortBy} />
         <select value={priceRange} onChange={(e) => setPriceRange(e.target.value)} className={selectClass} aria-label="Price">
-          {PRICE_RANGES.map(([v, label]) => (
+          {priceRanges().map(([v, label]) => (
             <option key={v} value={v}>
               {label}
             </option>

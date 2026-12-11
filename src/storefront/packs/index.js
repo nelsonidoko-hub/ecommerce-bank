@@ -9,5 +9,9 @@ import spotlight from './spotlight'
 import furnish from './furnish'
 import bloom from './bloom'
 import services from './services'
+import noir from './noir'
+import firm from './firm'
+import gentle from './gentle'
+import bright from './bright'
 
-export const PACKS = [spotlight, furnish, bloom, services]
+export const PACKS = [spotlight, furnish, bloom, services, noir, firm, gentle, bright]

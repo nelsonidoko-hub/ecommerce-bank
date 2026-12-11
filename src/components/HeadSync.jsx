@@ -66,8 +66,18 @@ export function applyMeta(meta) {
   }
 }
 
+// The shop's admin installs as a second app ("<Shop> Admin", opening on the
+// dashboard); everywhere else the shop's own (see /manifest.webmanifest)
+function syncManifest(pathname) {
+  const link = document.head.querySelector('link[rel="manifest"]')
+  if (!link) return
+  const want = /^\/admin(\/|$)/.test(pathname) ? '/manifest.webmanifest?app=admin' : '/manifest.webmanifest'
+  if (link.getAttribute('href') !== want) link.setAttribute('href', want)
+}
+
 function HeadSync() {
   const { pathname } = useLocation()
+  useEffect(() => syncManifest(pathname), [pathname])
   useEffect(() => {
     let current = true
     metaFor(pathname)

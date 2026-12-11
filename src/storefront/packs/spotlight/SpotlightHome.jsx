@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { CheckCircleIcon } from '@heroicons/react/24/outline'
+import { formatMoney } from '../../../utils/money'
 
-const naira = (n) => `₦${Number(n || 0).toLocaleString('en-NG')}`
+const naira = (n) => formatMoney(n)
 
 // The Spotlight homepage: the shop's best seller (or newest product) big,
 // with a Buy now button, then the merchant's other sections (without the

@@ -2,6 +2,7 @@ import { PLATFORM_DOMAIN } from '../utils/storeContext'
 import { useState, useEffect } from 'react'
 import { getSettings } from '../services/settingsService'
 import { readStoredTheme, storeTheme } from '../utils/themes'
+import { setShopCurrency } from '../utils/money'
 
 // Used until the real settings arrive, or if the request fails,
 // so the footer and checkout never break. Mirrors the backend defaults.
@@ -14,7 +15,9 @@ export const defaultSettings = {
   social: { instagram: '', x: '', tiktok: '' },
   seo: { title: '', description: '', image: '', googleVerification: '' },
   features: { newsletter: { enabled: false }, bookings: { enabled: false, label: 'Book now' } },
-  shipping: { flatRate: 3500, freeShippingThreshold: 0 },
+  currency: 'NGN',
+  onlinePayments: 'paystack',
+  shipping: { flatRate: 3500, freeShippingThreshold: 0, internationalEnabled: false, internationalRate: 0 },
   tax: { rate: 7.5, label: 'VAT' },
   pickup: {
     enabled: true,
@@ -91,6 +94,7 @@ export function studioOriginAllowed(origin) {
 // Call after saving in the admin so this tab shows the new values immediately
 export function setCachedSettings(next) {
   cached = next
+  setShopCurrency(next?.currency)
   if (!isPreview && !isStudioPreview) storeTheme(next.theme)
   listeners.forEach((fn) => fn(next))
 }
@@ -161,9 +165,12 @@ export function useSettings() {
           // theme and sections; everything else (name, contact...) is real
           if (cached?.isPreview) {
             cached = { ...data, theme: cached.theme, homeSections: cached.homeSections, previewHero: cached.previewHero || null, isPreview: true }
+            setShopCurrency(data?.currency)
             return cached
           }
           cached = data
+          // every price on the page now shows in the shop's currency
+          setShopCurrency(data?.currency)
           if (!isPreview && !isStudioPreview) storeTheme(data.theme)
           return data
         })

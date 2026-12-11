@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext'
 import { useStoreTheme } from '../hooks/useStoreTheme'
 import { ListLayoutContext } from '../context/ListLayoutContext'
 import { ShoppingBagIcon } from '@heroicons/react/24/outline'
+import { formatMoney } from '../utils/money'
 
 function ProductCard({ product }) {
   const [selectedSize, setSelectedSize] = useState(
@@ -28,11 +29,11 @@ function ProductCard({ product }) {
   const onSale = product.onSale && product.oldPrice
   const price = onSale ? (
     <>
-      <span className="line-through text-gray-400 mr-2">₦{product.oldPrice.toLocaleString()}</span>
-      <span>₦{product.price.toLocaleString()}</span>
+      <span className="line-through text-gray-400 mr-2">{formatMoney(product.oldPrice)}</span>
+      <span>{formatMoney(product.price)}</span>
     </>
   ) : (
-    <>₦{product.price.toLocaleString()}</>
+    <>{formatMoney(product.price)}</>
   )
 
   /* ---------- menu row: photo on the left, details in the middle, Add on the right ---------- */

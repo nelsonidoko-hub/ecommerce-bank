@@ -25,3 +25,11 @@ export const testPaystack = async (which, token) => {
   const response = await axios.post(`${API_URL}/test`, which ? { which } : {}, authHeader(token))
   return response.data
 }
+// ---------- Stripe (US, Europe and more) ----------
+export const getStripeSettings = async (token) => (await axios.get(`${API_URL}/stripe`, authHeader(token))).data
+
+// data: { password, mode?, testSecretKey?, liveSecretKey?, testWebhookSecret?, liveWebhookSecret?, removeTest?, removeLive? }
+export const updateStripeSettings = async (data, token) => (await axios.put(`${API_URL}/stripe`, data, authHeader(token))).data
+
+export const testStripe = async (which, token) =>
+  (await axios.post(`${API_URL}/stripe/test`, which ? { which } : {}, authHeader(token))).data

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { getProductsForAdmin, deleteProduct } from '../../services/productService'
 import { Link } from 'react-router-dom'
+import { formatMoney } from '../../utils/money'
 
 function AdminProducts() {
   const { user } = useAuth()
@@ -91,7 +92,7 @@ function AdminProducts() {
                 {p.hiddenByPlan && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Hidden: over plan limit</span>}
               </td>
               <td className="p-2 capitalize">{p.category}</td>
-              <td className="p-2">₦{p.price}</td>
+              <td className="p-2">{formatMoney(p.price)}</td>
               <td className="p-2">{p.stock}</td>
               <td className="p-2 flex gap-3">
                 <Link to={`/admin/products/${p._id}/edit`} className="text-blue-600 hover:underline">

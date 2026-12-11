@@ -18,6 +18,7 @@ import {
   TrashIcon,
   InformationCircleIcon,
 } from '@heroicons/react/24/outline'
+import { formatMoney, currencySymbol, shopCurrency } from '../../utils/money'
 
 function ProductForm() {
   const { id } = useParams()
@@ -145,7 +146,7 @@ function ProductForm() {
   const beforePrice = Number(form.oldPrice)
   const saleProblem =
     form.onSale && form.oldPrice !== '' && salePrice > 0 && beforePrice <= salePrice
-      ? `The price before the sale must be higher than the sale price (₦${salePrice.toLocaleString()}).`
+      ? `The price before the sale must be higher than the sale price (${formatMoney(salePrice)}).`
       : ''
   const percentOff = form.onSale && salePrice > 0 && beforePrice > salePrice ? Math.round((1 - salePrice / beforePrice) * 100) : 0
 
@@ -210,12 +211,14 @@ function ProductForm() {
 
             <div>
               <label className="text-xs text-gray-500 flex items-center gap-1 mb-1">
-                <CurrencyDollarIcon className="h-4 w-4" /> {form.onSale ? 'Sale price (₦): what customers pay now' : 'Price (₦)'}
+                <CurrencyDollarIcon className="h-4 w-4" /> {form.onSale ? `Sale price (${currencySymbol()}): what customers pay now` : `Price (${currencySymbol()})`}
               </label>
               <input
                 name="price"
                 type="number"
-                placeholder="e.g. 15000"
+                min={0}
+                step="0.01"
+                placeholder={shopCurrency() === 'NGN' ? 'e.g. 15000' : 'e.g. 49.99'}
                 value={form.price}
                 onChange={handleChange}
                 required
@@ -469,11 +472,12 @@ function ProductForm() {
 
           {form.onSale && (
             <div className="pl-6">
-              <label className="text-xs text-gray-500 block mb-1">Price before the sale (₦): shown crossed out</label>
+              <label className="text-xs text-gray-500 block mb-1">Price before the sale ({currencySymbol()}): shown crossed out</label>
               <input
                 name="oldPrice"
                 type="number"
                 min={0}
+                step="0.01"
                 required
                 placeholder={salePrice > 0 ? `More than ${salePrice.toLocaleString()}, e.g. ${Math.round(salePrice * 1.25).toLocaleString()}` : 'e.g. 20000'}
                 value={form.oldPrice}
@@ -485,7 +489,7 @@ function ProductForm() {
                 <p className="mt-1 text-xs text-red-600">{saleProblem}</p>
               ) : percentOff > 0 ? (
                 <p className="mt-1 text-xs text-green-700">
-                  Customers see <span className="line-through">₦{beforePrice.toLocaleString()}</span> <b>₦{salePrice.toLocaleString()}</b> ({percentOff}% off)
+                  Customers see <span className="line-through">{formatMoney(beforePrice)}</span> <b>{formatMoney(salePrice)}</b> ({percentOff}% off)
                 </p>
               ) : (
                 <p className="mt-1 text-xs text-gray-500">The sale price is the Price field above.</p>

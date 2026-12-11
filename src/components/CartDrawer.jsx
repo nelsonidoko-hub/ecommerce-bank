@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { XMarkIcon, TrashIcon } from '@heroicons/react/24/outline'
 import { useCart } from '../context/CartContext'
+import { formatMoney } from '../utils/money'
 
 function CartDrawer() {
   const { cartItems, removeFromCart, updateQuantity, isCartOpen, closeCart } = useCart()
@@ -40,7 +41,7 @@ function CartDrawer() {
                   />
                   <div className="flex-1">
                     <h3 className="text-sm font-medium uppercase">{item.name}</h3>
-                    <p className="text-sm font-semibold mt-1">₦{item.price.toLocaleString()}</p>
+                    <p className="text-sm font-semibold mt-1">{formatMoney(item.price)}</p>
                     <p className="text-xs text-gray-500 mt-1">{item.size}</p>
 
                     <div className="flex items-center gap-3 mt-2">
@@ -80,7 +81,7 @@ function CartDrawer() {
               onClick={closeCart}
               className="block w-full bg-gray-900 text-white text-center py-3 rounded-md font-semibold hover:bg-gray-800 transition"
             >
-              Checkout · ₦{total.toLocaleString()}
+              Checkout · {formatMoney(total)}
             </Link>
 
             <Link

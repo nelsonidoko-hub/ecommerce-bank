@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { formatMoney } from '../utils/money'
 
 function MiniCard({ product }) {
   // Adjust these to match your product schema
@@ -23,7 +24,7 @@ function MiniCard({ product }) {
       <div className="mt-4 text-sm md:mt-6">
         <p className="text-gray-900">{product.name}</p>
         <p className="text-gray-500">
-          {soldOut ? 'Sold Out' : `₦${Number(product.price).toLocaleString()}.00`}
+          {soldOut ? 'Sold Out' : `${formatMoney(product.price)}`}
         </p>
         {colorCount > 1 && (
           <p className="mt-2 italic text-gray-500">{colorCount} Colors</p>

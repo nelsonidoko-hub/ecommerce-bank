@@ -249,6 +249,70 @@ export const TEMPLATES = {
     headingWeight: 800,
     layout: { card: 'standard', grid: 'grid', columns: 3, footer: 'dark', hero: 'full', search: false, nav: 'services', home: 'services' },
   },
+  // storefront/packs/noir
+  noir: {
+    id: 'noir',
+    label: 'Noir',
+    bestFor: 'Luxury services: interior design, events, beauty, security, photography',
+    description: 'Dark and elegant: charcoal and black with gold, a serif headline over a full-screen photo or video, editorial service rows, gold-lined packages, one big testimonial and a private consultation form.',
+    brand: '#8c6b2e',
+    ink: '#1a1814',
+    surface: '',
+    headingFont: 'playfair',
+    bodyFont: 'jakarta',
+    radius: 'square',
+    uppercase: false,
+    headingWeight: 500,
+    layout: { card: 'standard', grid: 'grid', columns: 3, footer: 'dark', hero: 'full', search: false, nav: 'noir', home: 'noir' },
+  },
+  // storefront/packs/firm
+  firm: {
+    id: 'firm',
+    label: 'Firm',
+    bestFor: 'Professional services: consultants, logistics, IT, accountants, law firms',
+    description: 'Clean and corporate: a split banner with a phone card, a row of facts, service cards, a pricing table with the most chosen plan raised, a timeline, case studies and a proposal form.',
+    brand: '#1d4ed8',
+    ink: '#0f172a',
+    surface: '',
+    headingFont: 'jakarta',
+    bodyFont: 'jakarta',
+    radius: 'soft',
+    uppercase: false,
+    headingWeight: 700,
+    layout: { card: 'standard', grid: 'grid', columns: 3, footer: 'dark', hero: 'full', search: false, nav: 'firm', home: 'firm' },
+  },
+  // storefront/packs/gentle
+  gentle: {
+    id: 'gentle',
+    label: 'Gentle',
+    bestFor: 'Caring services: clinics, salons, spas, tutors, childcare',
+    description: 'Soft and friendly: pastel tints, big rounded shapes, a happy review beside the banner, colourful service cards with round photos, simple prices and an easy booking form.',
+    brand: '#2b7a87',
+    ink: '#1f2937',
+    surface: '',
+    headingFont: 'poppins',
+    bodyFont: 'poppins',
+    radius: 'round',
+    uppercase: false,
+    headingWeight: 600,
+    layout: { card: 'standard', grid: 'grid', columns: 3, footer: 'light', hero: 'full', search: false, nav: 'gentle', home: 'gentle' },
+  },
+  // storefront/packs/bright
+  bright: {
+    id: 'bright',
+    label: 'Bright',
+    bestFor: 'Hands-on services: cleaners, movers, repairs, car wash, fitness, events',
+    description: 'Bold and loud: a huge condensed headline, thick black borders with hard shadows, a scrolling strip of promises, a yellow packages band, big outlined step numbers and a quote form.',
+    brand: '#dc2626',
+    ink: '#111111',
+    surface: '',
+    headingFont: 'anton',
+    bodyFont: 'jakarta',
+    radius: 'square',
+    uppercase: true,
+    headingWeight: 400,
+    layout: { card: 'standard', grid: 'grid', columns: 3, footer: 'dark', hero: 'full', search: false, nav: 'bright', home: 'bright' },
+  },
 }
 
 // Every template's structure: the 8 originals use the standard menu and
@@ -298,6 +362,10 @@ const STRUCTURE = {
   furnish: { rows: 'slider', product: 'classic', listing: 'large', quotes: 'single', density: 'airy' },
   bloom: { categories: 'chips', listing: 'chips', product: 'classic' },
   services: { rows: 'grid', product: 'wide', listing: 'large', quotes: 'cards', density: 'normal' },
+  noir: { rows: 'grid', product: 'wide', listing: 'large', quotes: 'single', density: 'airy' },
+  firm: { rows: 'grid', product: 'classic', listing: 'standard', quotes: 'cards', density: 'normal' },
+  gentle: { rows: 'grid', product: 'classic', listing: 'large', quotes: 'cards', density: 'normal' },
+  bright: { rows: 'grid', product: 'wide', listing: 'large', quotes: 'cards', density: 'normal' },
 }
 for (const t of Object.values(TEMPLATES)) t.layout = { ...LAYOUT_DEFAULTS, ...STRUCTURE[t.id], ...t.layout }
 
@@ -318,6 +386,10 @@ const WORDS = {
   furnish: { add: 'Add to cart', buy: 'Buy now' },
   bloom: { add: 'Add to Cart', buy: 'Buy now' },
   services: { add: 'Add to order', buy: 'Order now' },
+  noir: { add: 'Add to booking', buy: 'Book now' },
+  firm: { add: 'Add to order', buy: 'Order now' },
+  gentle: { add: 'Add to booking', buy: 'Book now' },
+  bright: { add: 'Add to order', buy: 'Book it now' },
 }
 for (const t of Object.values(TEMPLATES)) t.words = { ...DEFAULT_WORDS, ...WORDS[t.id] }
 // A button word: plain text, short (the server checks the same)

@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import HeadSync from '../components/HeadSync'
+import OfflineBanner from '../components/OfflineBanner'
+import InstallPrompt from '../components/InstallPrompt'
 import PlatformLayout from './PlatformLayout'
 import Landing from './pages/Landing'
 import Templates from './pages/Templates'
@@ -35,6 +37,8 @@ function PlatformApp() {
   return (
     <>
     <HeadSync />
+    <OfflineBanner />
+    <InstallPrompt name="EhiStore" />
     <Routes>
       <Route element={<PlatformLayout />}>
         <Route path="/" element={<Landing />} />

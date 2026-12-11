@@ -119,6 +119,9 @@ function Overview() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card label="Income this month" value={naira(o.income.thisMonth)} note={change === null ? `Last month ${naira(o.income.lastMonth)}` : `${change >= 0 ? '+' : ''}${change}% on last month (${naira(o.income.lastMonth)})`} />
         <Card label="Monthly recurring" value={naira(o.income.monthlyRecurring)} note="Paying + overdue shops at plan price" />
+        {o.income.usd && (o.income.usd.thisMonth > 0 || o.income.usd.lastMonth > 0) && (
+          <Card label="Dollar income this month" value={`$${o.income.usd.thisMonth.toLocaleString('en-US')}`} note={`Merchants abroad paying in USD. Last month $${o.income.usd.lastMonth.toLocaleString('en-US')}`} />
+        )}
         <Card label="Shops" value={o.shops} note={`${o.newThisWeek} new this week`} />
         <Card label="Paying" value={o.states.active} note={`${o.states.trial} on trial · ${o.states.grace} overdue`} />
       </div>

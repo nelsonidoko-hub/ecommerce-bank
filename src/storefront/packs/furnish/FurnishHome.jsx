@@ -5,8 +5,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
+import { formatMoney } from '../../../utils/money'
 
-const naira = (n) => `₦${Number(n || 0).toLocaleString('en-NG')}`
+const naira = (n) => formatMoney(n)
 const off = (p) => (p.onSale && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0)
 
 // The Furnish homepage:

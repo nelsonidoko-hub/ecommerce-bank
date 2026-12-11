@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom'
 import { ChatBubbleLeftRightIcon, CheckIcon } from '@heroicons/react/24/outline'
 import { whatsappDigits } from './Sections'
 import { pictureIcon } from '../../utils/pictureIcons'
+import { formatMoney } from '../../utils/money'
 
 // Homepage sections for service businesses (installers, cleaners, repairers).
 // The Services template (storefront/packs/services) puts them together, and
 // any template can add them in the builder. Like the other sections they only
 // read their own `data`, checked on the server, and render it as text.
 
-const naira = (n) => `₦${Number(n || 0).toLocaleString('en-NG')}`
+const naira = (n) => formatMoney(n)
 const filled = (items, ...keys) => (Array.isArray(items) ? items.filter((it) => it && keys.some((k) => it[k])) : [])
 const wrap = 'mx-auto max-w-7xl px-5 sm:px-8 lg:px-10'
 const eyebrowClass = 'text-sm font-bold text-blue-600'

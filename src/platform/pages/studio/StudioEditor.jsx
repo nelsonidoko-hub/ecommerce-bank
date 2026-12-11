@@ -23,6 +23,10 @@ const SAMPLE_SETS = {
   furnish: 'Furniture and home decor',
   bloom: 'Sneakers',
   services: 'Services and installations (solar, electrical)',
+  noir: 'Luxury services (interior design studio)',
+  firm: 'Professional services (logistics company)',
+  gentle: 'Caring services (clinic and wellness)',
+  bright: 'Hands-on services (cleaning company)',
   custom: 'My own products (type them in)',
 }
 // The server keeps category names (e.g. "grains-tubers"); the editor works with labels

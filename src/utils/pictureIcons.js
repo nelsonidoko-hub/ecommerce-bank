@@ -44,6 +44,10 @@ export const PICTURE_ICONS = [
   [/earbud|headphone|earphone/i, "🎧"],
   [/speaker/i, "🔊"],
   [/solar|inverter|panel|kva/i, "☀️"],
+  [/clean|shampoo|window/i, "🧽"],
+  [/delivery|freight|packaging|insurance/i, "📦"],
+  [/check-up|health|visit|nutrition|massage|wellness/i, "🩺"],
+  [/room|home design|villa|lamp|chair/i, "🛋️"],
   [/transformer|wiring|electrical/i, "⚡"],
   [/power bank|battery/i, "🔋"],
   [/watch/i, "⌚"],
@@ -423,5 +427,41 @@ PREVIEW_SETS.services = {
     ['460W Solar Panel', '₦145,000', 'Monocrystalline…'],
     ['5kWh Lithium Battery', '₦1,150,000', 'Long-life LiFePO4…'],
     ['Solar Street Light', '₦85,000', 'Charges by day…'],
+  ],
+}
+PREVIEW_SETS.noir = {
+  menu: ['Design packages', 'Decor'],
+  banner: 'Spaces that tell your story',
+  products: [
+    ['Room Refresh', '₦450,000', 'One room, redesigned…'],
+    ['Full Home Design', '₦2,500,000', 'Every room, one vision…'],
+    ['Signature Villa', '₦6,500,000', 'Concept to keys…'],
+  ],
+}
+PREVIEW_SETS.firm = {
+  menu: ['Delivery plans', 'Extras'],
+  banner: 'Deliveries you can plan around',
+  products: [
+    ['Same-day City Delivery', '₦5,000', 'Pickup within 2 hours…'],
+    ['Interstate Freight', '₦45,000', 'Door to door…'],
+    ['Business Monthly Plan', '₦150,000', 'Up to 60 deliveries…'],
+  ],
+}
+PREVIEW_SETS.gentle = {
+  menu: ['Care plans', 'Wellness'],
+  banner: 'Care that feels like family',
+  products: [
+    ['Wellness Check-up', '₦15,000', 'Full physical exam…'],
+    ['Family Health Plan', '₦60,000', 'Up to 4 people…'],
+    ['Home Visit', '₦25,000', 'At your home…'],
+  ],
+}
+PREVIEW_SETS.bright = {
+  menu: ['Cleaning packages', 'Add-ons'],
+  banner: 'Spotless. Every time.',
+  products: [
+    ['Standard Home Clean', '₦25,000', 'Up to 3 bedrooms…'],
+    ['Deep Clean', '₦60,000', 'Every corner…'],
+    ['Office Clean (monthly)', '₦180,000', '12 visits a month…'],
   ],
 }

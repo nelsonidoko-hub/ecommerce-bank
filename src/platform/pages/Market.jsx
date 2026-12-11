@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router-dom'
 import { MagnifyingGlassIcon, MapPinIcon, FlagIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { getMarketMeta, getMarketProducts, countClick, reportListing } from '../../services/marketService'
 import { PLATFORM_NAME } from '../../utils/storeContext'
+import { formatMoney } from '../../utils/money'
 
-const naira = (n) => `₦${Number(n || 0).toLocaleString('en-NG')}`
+// Each product in its own shop's currency (shops abroad sell in $, €...)
+const naira = (n, currency = 'NGN') => formatMoney(n, currency)
 const SORTS = [
   ['newest', 'Newest'],
   ['price-asc', 'Price: low to high'],
@@ -31,8 +33,8 @@ export function ProductCard({ product, onReport }) {
           {product.name}
         </a>
         <p className="mt-1 text-sm">
-          <span className="font-semibold text-slate-900">{naira(product.price)}</span>
-          {product.oldPrice && <span className="ml-1.5 text-xs text-slate-400 line-through">{naira(product.oldPrice)}</span>}
+          <span className="font-semibold text-slate-900">{naira(product.price, product.currency)}</span>
+          {product.oldPrice && <span className="ml-1.5 text-xs text-slate-400 line-through">{naira(product.oldPrice, product.currency)}</span>}
         </p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <a href={product.shop.url} className="min-w-0 truncate text-xs text-slate-500 hover:text-indigo-700">

@@ -7,6 +7,10 @@ import {
   updatePaymentSettings,
   testPaystack,
 } from '../../services/paymentSettingsService'
+import StripeSettings from '../../components/admin/StripeSettings'
+import { useSettings, setCachedSettings } from '../../hooks/useSettings'
+import { updateSettings } from '../../services/settingsService'
+import { shopCurrency } from '../../utils/money'
 import {
   CreditCardIcon,
   ShieldCheckIcon,
@@ -109,7 +113,7 @@ function KeyField({
   )
 }
 
-function AdminPayments() {
+function PaystackPayments() {
   const { user } = useAuth()
   const [status, setStatus] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -224,9 +228,9 @@ function AdminPayments() {
   const webhookIsLocal = /localhost|127\.0\.0\.1/.test(webhookUrl)
 
   return (
-    <form onSubmit={handleSave} className="max-w-3xl">
+    <form onSubmit={handleSave}>
       <div className="mb-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Payments</h2>
+        <h3 className="text-lg font-bold text-gray-900">Paystack</h3>
         <p className="text-sm text-gray-500 mt-1">
           Connect your Paystack account so customers can pay online. (Bank transfer and pay on delivery are in Settings.)
         </p>
@@ -439,6 +443,59 @@ function AdminPayments() {
         </Card>
       </div>
     </form>
+  )
+}
+
+// Who takes card payments: Paystack (Nigeria, Ghana, Kenya, South Africa) or
+// Stripe (US, Europe and 40+ countries). Saved in the shop's settings; the
+// server checks the provider can charge in the shop's currency.
+function AdminPayments() {
+  const { user } = useAuth()
+  const { settings } = useSettings()
+  const [provider, setProvider] = useState(null)
+  const [message, setMessage] = useState('')
+  const current = provider || settings.onlinePayments || 'paystack'
+
+  async function choose(next) {
+    if (next === current) return
+    setMessage('')
+    try {
+      const saved = await updateSettings({ onlinePayments: next }, user.token)
+      setCachedSettings({ ...settings, ...saved })
+      setProvider(next)
+    } catch (err) {
+      setMessage(err.response?.data?.message || 'Could not switch')
+    }
+  }
+
+  return (
+    <div className="max-w-3xl">
+      <div className="mb-6">
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Payments</h2>
+        <p className="mt-1 text-sm text-gray-500">
+          Customers pay by card into your own account. Your shop's currency is {shopCurrency()} (change it in Settings).
+        </p>
+      </div>
+      <div className="mb-6 rounded-xl border bg-white p-5">
+        <p className="mb-3 font-semibold text-gray-900">Who takes card payments?</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            ['paystack', 'Paystack', 'For shops in Nigeria, Ghana, Kenya and South Africa. Cards, transfer and USSD.'],
+            ['stripe', 'Stripe', 'For shops in the US, UK, Europe and 40+ countries. Cards, Apple Pay and Google Pay.'],
+          ].map(([value, title, text]) => (
+            <label key={value} className={`cursor-pointer rounded-lg border p-3 text-sm ${current === value ? 'border-blue-600 bg-blue-50/40' : 'border-gray-200'}`}>
+              <span className="flex items-center gap-2 font-medium text-gray-900">
+                <input type="radio" name="provider" checked={current === value} onChange={() => choose(value)} />
+                {title}
+              </span>
+              <span className="ml-6 mt-1 block text-xs text-gray-500">{text}</span>
+            </label>
+          ))}
+        </div>
+        {message && <p className="mt-3 text-sm text-red-600">{message}</p>}
+      </div>
+      {current === 'stripe' ? <StripeSettings token={user.token} /> : <PaystackPayments />}
+    </div>
   )
 }
 

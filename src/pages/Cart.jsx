@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useCart } from '../context/CartContext'
 import { getProductsByCategory } from '../services/productService'
 import { TrashIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { formatMoney } from '../utils/money'
 
 function Cart() {
   const { cartItems, removeFromCart, updateQuantity, isCartOpen, closeCart } =
@@ -103,14 +104,14 @@ function Cart() {
                     {product.onSale && product.oldPrice ? (
                       <div className="flex items-center gap-1.5 justify-center">
                         <span className="line-through text-gray-400">
-                          ₦{product.oldPrice.toLocaleString()}
+                          {formatMoney(product.oldPrice)}
                         </span>
                         <span className="text-black font-semibold">
-                          ₦{product.price.toLocaleString()}
+                          {formatMoney(product.price)}
                         </span>
                       </div>
                     ) : (
-                      <span>₦{product.price.toLocaleString()}</span>
+                      <span>{formatMoney(product.price)}</span>
                     )}
                   </div>
 
@@ -167,7 +168,7 @@ function Cart() {
                           {item.name}
                         </h3>
                         <p className="font-semibold text-xs xl:text-sm text-gray-900 whitespace-nowrap">
-                          ₦{item.price.toLocaleString()}
+                          {formatMoney(item.price)}
                         </p>
                       </div>
 
@@ -234,7 +235,7 @@ function Cart() {
                             {product.name}
                           </p>
                           <p className="text-[10px] text-gray-700 font-medium">
-                            ₦{product.price.toLocaleString()}
+                            {formatMoney(product.price)}
                           </p>
                         </div>
                       ))}
@@ -259,7 +260,7 @@ function Cart() {
                   onClick={closeCart}
                   className="block w-full bg-black text-white text-center py-3 rounded-sm text-xs font-bold tracking-widest uppercase hover:bg-gray-800 transition"
                 >
-                  CHECKOUT • ₦{total.toLocaleString()}
+                  CHECKOUT • {formatMoney(total)}
                 </Link>
                 <Link
                   to="/cart"

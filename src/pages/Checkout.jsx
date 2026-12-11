@@ -6,8 +6,11 @@ import { useSettings } from '../hooks/useSettings'
 import { useOpenStatus } from '../hooks/useOpenStatus'
 import { createOrder } from '../services/orderService'
 import { validateDiscount } from '../services/discountService'
-import { initializePayment } from '../services/paymentService'
+import { initializePayment, startStripeCheckout } from '../services/paymentService'
 import { QuestionMarkCircleIcon, ShoppingBagIcon, BuildingStorefrontIcon, TruckIcon, TagIcon } from '@heroicons/react/24/outline'
+import { formatMoney, shopCurrency } from '../utils/money'
+import { countryChoices, isAbroad, NIGERIAN_STATES } from '../utils/countries'
+import { transferTitle, hasBankDetails, payApps } from '../utils/transferDetails'
 
 function Checkout() {
   const { cartItems, clearCart } = useCart()
@@ -30,6 +33,14 @@ function Checkout() {
   const [state, setState] = useState('Federal Capital Territory')
   const [postalCode, setPostalCode] = useState('')
   const [phone, setPhone] = useState('')
+  // Delivery country: the shop's own, or abroad if the shop ships there
+  const homeCountry = settings.address?.country || 'Nigeria'
+  const shipsAbroad = Boolean(settings.shipping?.internationalEnabled)
+  const [country, setCountry] = useState('')
+  const [region, setRegion] = useState('')
+  const deliveryCountry = shipsAbroad && country ? country : homeCountry
+  const abroad = isAbroad(deliveryCountry, homeCountry)
+  const nigerian = deliveryCountry.trim().toLowerCase() === 'nigeria'
 
   // Billing Address State
   const [billingAddressType, setBillingAddressType] = useState('same') // 'same' | 'different'
@@ -72,20 +83,36 @@ function Checkout() {
   const offersTransfer = Boolean(settings.bankTransfer?.enabled)
   const offersDelivery = Boolean(settings.payOnDelivery?.enabled)
   const offersPaystack = settings.paystackReady !== false || !(offersTransfer || offersDelivery)
+  // Card payments go through the shop's own provider: Paystack (Africa) or
+  // Stripe (US, Europe and more). The server decides which from the shop's settings.
+  const viaStripe = settings.onlinePayments === 'stripe'
   const payOptions = [
-    offersPaystack && { id: 'paystack', label: 'Pay online now', help: 'Card, bank transfer or USSD through Paystack' },
-    offersTransfer && { id: 'transfer', label: 'Bank transfer', help: `Transfer to ${settings.bankTransfer.bankName}; we confirm it by hand` },
+    offersPaystack &&
+      (viaStripe
+        ? { id: 'paystack', label: 'Pay by card', help: 'Visa, Mastercard, American Express, Apple Pay or Google Pay, secured by Stripe' }
+        : { id: 'paystack', label: 'Pay online now', help: 'Card, bank transfer or USSD through Paystack' }),
+    // Bank transfer, and/or Zelle, Venmo, Cash App (US shops)
+    offersTransfer && {
+      id: 'transfer',
+      label: transferTitle(settings.bankTransfer),
+      help: hasBankDetails(settings.bankTransfer)
+        ? `Transfer to ${settings.bankTransfer.bankName}${payApps(settings.bankTransfer).length ? ` or send by ${payApps(settings.bankTransfer).map(([n]) => n).join(', ')}` : ''}; we confirm it by hand`
+        : `Send it by ${payApps(settings.bankTransfer).map(([n]) => n).join(', ')}; we confirm it by hand`,
+    },
     offersDelivery && { id: 'delivery', label: isPickup ? 'Pay when you collect' : 'Pay on delivery', help: settings.payOnDelivery?.note || 'Pay when your order arrives' },
   ].filter(Boolean)
   const [chosenPay, setChosenPay] = useState('')
   const paymentMethod = payOptions.some((o) => o.id === chosenPay) ? chosenPay : payOptions[0].id
-  const freeThreshold = settings.shipping.freeShippingThreshold
+  // Free delivery from a set amount applies at home; abroad has its own rate
+  const freeThreshold = abroad ? 0 : settings.shipping.freeShippingThreshold
   const qualifiesForFree = freeThreshold > 0 && subtotal >= freeThreshold
-  const shippingCost = isPickup || qualifiesForFree ? 0 : settings.shipping.flatRate
+  const shippingCost = isPickup || qualifiesForFree ? 0 : abroad ? settings.shipping.internationalRate || 0 : settings.shipping.flatRate
   const taxRate = settings.tax.rate
   const discountedSubtotal = Math.max(0, subtotal - discountAmount)
-  const estimatedTax = Math.round((discountedSubtotal * taxRate) / 100)
-  const finalTotal = discountedSubtotal + shippingCost + estimatedTax
+  // Naira: whole naira, like the server; other currencies keep cents
+  const round = (n) => (shopCurrency() === 'NGN' ? Math.round(n) : Math.round(n * 100) / 100)
+  const estimatedTax = round((discountedSubtotal * taxRate) / 100)
+  const finalTotal = round(discountedSubtotal + shippingCost + estimatedTax)
 
   // If the cart total changes after a code was applied, check the code again
   // so the amount shown always matches what the server will charge.
@@ -172,8 +199,9 @@ function Checkout() {
               address,
               apartment,
               city,
-              state,
+              state: nigerian ? state : region,
               postalCode,
+              country: deliveryCountry,
               phone,
             },
         billingAddress:
@@ -185,6 +213,13 @@ function Checkout() {
       }
 
       const order = await createOrder({ ...orderData, paymentMethod }, user.token)
+      if (order.paymentMethod === 'stripe') {
+        // Stripe's secure card page; it comes back to /payment-success
+        const session = await startStripeCheckout(order._id, user.token)
+        clearCart()
+        window.location.href = session.url
+        return
+      }
       if (paymentMethod !== 'paystack') {
         // Placed: the order page shows how to pay (bank details) or that it's paid on delivery
         clearCart()
@@ -301,13 +336,21 @@ function Checkout() {
                 <h2 className="text-lg font-bold text-gray-900 mb-3">Shipping address</h2>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-medium text-gray-500 mb-1">Country/Region</label>
+                    <label htmlFor="co-country" className="block text-[11px] font-medium text-gray-500 mb-1">Country/Region</label>
                     <select
-                      disabled
-                      className="w-full border border-gray-300 bg-gray-50 rounded-lg px-3.5 py-3 text-sm font-medium text-gray-800 outline-none"
+                      id="co-country"
+                      value={deliveryCountry}
+                      onChange={(e) => setCountry(e.target.value)}
+                      disabled={!shipsAbroad}
+                      className="w-full border border-gray-300 bg-gray-50 rounded-lg px-3.5 py-3 text-sm font-medium text-gray-800 outline-none disabled:opacity-100"
                     >
-                      <option value="NG">Nigeria</option>
+                      {(shipsAbroad ? countryChoices(homeCountry) : [homeCountry]).map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
                     </select>
+                    {!shipsAbroad && <p className="mt-1 text-[11px] text-gray-500">This shop delivers within {homeCountry}.</p>}
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
@@ -355,21 +398,31 @@ function Checkout() {
                       required
                       className="border border-gray-300 rounded-lg px-3.5 py-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none"
                     />
-                    <select
-                      value={state}
-                      onChange={(e) => setState(e.target.value)}
-                      className="border border-gray-300 rounded-lg px-2.5 py-3 text-xs sm:text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none truncate"
-                    >
-                      <option value="Federal Capital Territory">Federal Capital Territory</option>
-                      <option value="Lagos">Lagos</option>
-                      <option value="Ondo">Ondo</option>
-                      <option value="Rivers">Rivers</option>
-                      <option value="Kano">Kano</option>
-                      <option value="Oyo">Oyo</option>
-                    </select>
+                    {nigerian ? (
+                      <select
+                        value={state}
+                        onChange={(e) => setState(e.target.value)}
+                        aria-label="State"
+                        className="border border-gray-300 rounded-lg px-2.5 py-3 text-xs sm:text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none truncate"
+                      >
+                        {NIGERIAN_STATES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        placeholder="State / province"
+                        value={region}
+                        onChange={(e) => setRegion(e.target.value)}
+                        className="border border-gray-300 rounded-lg px-3.5 py-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none"
+                      />
+                    )}
                     <input
                       type="text"
-                      placeholder="Postal code (optional)"
+                      placeholder={nigerian ? 'Postal code (optional)' : 'Postal / ZIP code'}
                       value={postalCode}
                       onChange={(e) => setPostalCode(e.target.value)}
                       className="border border-gray-300 rounded-lg px-3.5 py-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none"
@@ -442,14 +495,14 @@ function Checkout() {
               <div>
                 <h2 className="text-lg font-bold text-gray-900 mb-3">Shipping method</h2>
                 <div className="border-2 border-blue-600 bg-blue-50/20 rounded-xl p-4 flex justify-between items-center text-sm">
-                  <span className="font-semibold text-gray-900">Standard Delivery</span>
+                  <span className="font-semibold text-gray-900">{abroad ? `International delivery to ${deliveryCountry}` : 'Standard Delivery'}</span>
                   <span className="font-bold text-gray-900">
-                    {shippingCost === 0 ? 'Free' : `₦${shippingCost.toLocaleString()}`}
+                    {shippingCost === 0 ? 'Free' : `${formatMoney(shippingCost)}`}
                   </span>
                 </div>
                 {freeThreshold > 0 && !qualifiesForFree && (
                   <p className="text-xs text-gray-500 mt-2">
-                    Add ₦{(freeThreshold - subtotal).toLocaleString()} more for free delivery.
+                    Add {formatMoney(freeThreshold - subtotal)} more for free delivery.
                   </p>
                 )}
               </div>
@@ -462,7 +515,7 @@ function Checkout() {
 
               <div className="border border-blue-600 rounded-xl overflow-hidden">
                 <div className="bg-blue-50/30 p-4 flex justify-between items-center border-b border-blue-100">
-                  <span className="font-bold text-sm text-gray-900">Paystack</span>
+                  <span className="font-bold text-sm text-gray-900">{viaStripe ? 'Stripe' : 'Paystack'}</span>
                   <div className="flex gap-1 items-center">
                     <span className="text-[10px] bg-red-600 text-white font-bold px-1.5 py-0.5 rounded">MC</span>
                     <span className="text-[10px] bg-blue-700 text-white font-bold px-1.5 py-0.5 rounded">VISA</span>
@@ -470,7 +523,7 @@ function Checkout() {
                   </div>
                 </div>
                 <div className="bg-gray-50 p-6 text-center text-xs text-gray-600">
-                  You'll be redirected to Paystack to complete your purchase securely.
+                  You'll be redirected to {viaStripe ? 'Stripe' : 'Paystack'} to complete your purchase securely.
                 </div>
               </div>
             </div>
@@ -674,7 +727,7 @@ function Checkout() {
                   </div>
 
                   <p className="text-xs sm:text-sm font-semibold text-gray-900 whitespace-nowrap">
-                    ₦{(item.price * item.quantity).toLocaleString()}
+                    {formatMoney((item.price * item.quantity))}
                   </p>
                 </div>
               ))}
@@ -727,12 +780,12 @@ function Checkout() {
             <div className="border-t border-gray-200 pt-4 space-y-2 text-xs sm:text-sm text-gray-600">
               <div className="flex justify-between">
                 <span>Subtotal · {totalItemCount} items</span>
-                <span className="font-semibold text-gray-900">₦{subtotal.toLocaleString()}</span>
+                <span className="font-semibold text-gray-900">{formatMoney(subtotal)}</span>
               </div>
               {discountAmount > 0 && (
                 <div className="flex justify-between text-green-700">
                   <span>Discount ({appliedCode})</span>
-                  <span className="font-semibold">-₦{discountAmount.toLocaleString()}</span>
+                  <span className="font-semibold">-{formatMoney(discountAmount)}</span>
                 </div>
               )}
               <div className="flex justify-between items-center">
@@ -740,7 +793,7 @@ function Checkout() {
                   Shipping <QuestionMarkCircleIcon className="w-4 h-4 text-gray-400" />
                 </span>
                 <span className="font-semibold text-gray-900">
-                  {shippingCost === 0 ? 'Free' : `₦${shippingCost.toLocaleString()}`}
+                  {shippingCost === 0 ? 'Free' : `${formatMoney(shippingCost)}`}
                 </span>
               </div>
               {taxRate > 0 && (
@@ -749,7 +802,7 @@ function Checkout() {
                     {settings.tax.label || 'Tax'} ({taxRate}%){' '}
                     <QuestionMarkCircleIcon className="w-4 h-4 text-gray-400" />
                   </span>
-                  <span className="font-semibold text-gray-900">₦{estimatedTax.toLocaleString()}</span>
+                  <span className="font-semibold text-gray-900">{formatMoney(estimatedTax)}</span>
                 </div>
               )}
             </div>
@@ -760,7 +813,7 @@ function Checkout() {
               <div className="text-right">
                 <span className="text-xs text-gray-500 mr-1.5 font-medium">NGN</span>
                 <span className="text-xl sm:text-2xl font-extrabold text-gray-900">
-                  ₦{finalTotal.toLocaleString()}
+                  {formatMoney(finalTotal)}
                 </span>
               </div>
             </div>

@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import HeadSync from './components/HeadSync'
+import OfflineBanner from './components/OfflineBanner'
 import PublicLayout from './components/PublicLayout'
 import Home from './pages/Home'
 import CategoryPage from './pages/CategoryPage'
@@ -45,6 +46,7 @@ function App() {
   return (
     <>
     <HeadSync />
+    <OfflineBanner />
     <Routes>
       {/* Public storefront — Navbar + Cart render once via PublicLayout */}
       <Route element={<PublicLayout />}>

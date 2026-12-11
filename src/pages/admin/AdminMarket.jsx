@@ -47,8 +47,8 @@ function AdminMarket() {
       <div>
         <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Market Square</h1>
         <p className="mt-1 text-sm text-gray-500">
-          Show your products to shoppers browsing every shop on the platform. It's free. Shoppers who tap a product come
-          straight to your shop and pay you as usual.{' '}
+          Show your products to shoppers browsing every shop on the platform. Included in the Basic and Pro plans. Shoppers
+          who tap a product come straight to your shop and pay you as usual.{' '}
           <a href={platformUrl('/market')} target="_blank" rel="noreferrer" className="font-medium text-gray-900 underline">See the Market Square</a>
         </p>
       </div>
@@ -85,7 +85,7 @@ function AdminMarket() {
         </div>
         {m.needsPro && (
           <p className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            The Market Square is part of the Pro plan. <Link to="/admin/billing" className="font-semibold underline">See plans</Link>
+            {m.reason} <Link to="/admin/billing" className="font-semibold underline">See plans</Link>
           </p>
         )}
       </section>
@@ -118,7 +118,7 @@ function AdminMarket() {
         <p className="text-sm text-gray-500">Visits from the Market Square (last 30 days)</p>
         <p className="mt-1 text-3xl font-bold text-gray-900">{m.visits30}</p>
         <p className="mt-2 text-xs text-gray-500">
-          Tips: clear photos and real prices get more taps. Only products with a photo and a price above ₦0 are shown;
+          Tips: clear photos and real prices get more taps. Only products with a photo and a price above 0 are shown;
           sample products never are.
         </p>
       </section>

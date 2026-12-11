@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
-import { verifyPayment } from '../services/paymentService'
+import { verifyPayment, verifyStripeCheckout } from '../services/paymentService'
 import { orderRef } from '../utils/orderStatus'
 
 function PaymentSuccess() {
   const [searchParams] = useSearchParams()
-  const reference = searchParams.get('reference')
+  // Paystack sends ?reference=...; Stripe sends ?provider=stripe&session_id=...
+  const stripeSession = searchParams.get('provider') === 'stripe' ? searchParams.get('session_id') : null
+  const reference = stripeSession || searchParams.get('reference')
   const { user } = useAuth()
   const { clearCart } = useCart()
   const [status, setStatus] = useState(reference ? 'verifying' : 'failed')
@@ -17,10 +19,16 @@ function PaymentSuccess() {
   useEffect(() => {
     async function verify() {
       try {
-        const result = await verifyPayment(reference, user.token)
+        const result = stripeSession ? await verifyStripeCheckout(stripeSession, user.token) : await verifyPayment(reference, user.token)
         if (result.success) {
           setOrder(result.order)
           setStatus('success')
+          clearCart()
+        } else if (result.processing) {
+          // A bank payment through Stripe (US ACH, European SEPA): clears in days
+          setOrder(result.order)
+          setMessage(result.message || '')
+          setStatus('processing')
           clearCart()
         } else {
           setStatus('failed')
@@ -32,7 +40,7 @@ function PaymentSuccess() {
     }
 
     if (reference && user) verify()
-  }, [reference, user])
+  }, [reference, user]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="px-6 md:px-10 pt-28 pb-12 max-w-xl mx-auto text-center">
@@ -46,6 +54,20 @@ function PaymentSuccess() {
           <p className="text-gray-500 mb-6">
             We have emailed you a confirmation and will update you as your order moves along.
           </p>
+          <div className="flex gap-3 justify-center">
+            <Link to={`/orders/${order._id}`} className="bg-gray-900 text-white px-5 py-2 rounded-md">
+              Track order
+            </Link>
+            <Link to="/shop" className="border px-5 py-2 rounded-md">Keep shopping</Link>
+          </div>
+        </>
+      )}
+
+      {status === 'processing' && order && (
+        <>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Your bank payment is on its way</h2>
+          <p className="text-gray-700 mb-4">{message || 'It usually takes 3 to 5 business days to clear. We will email you when it is confirmed.'}</p>
+          <p className="mb-6">Your order number is <b>{orderRef(order)}</b>.</p>
           <div className="flex gap-3 justify-center">
             <Link to={`/orders/${order._id}`} className="bg-gray-900 text-white px-5 py-2 rounded-md">
               Track order

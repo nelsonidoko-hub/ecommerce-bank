@@ -9,6 +9,7 @@ import { getFooterPages } from '../services/pageService'
 import { DAY_ORDER, DAY_NAMES, describeDay } from '../utils/openingHours'
 import { useStoreStatus } from '../hooks/useStoreStatus'
 import { PLATFORM_NAME, platformUrl } from '../utils/storeContext'
+import { shopCurrency, currencySymbol } from '../utils/money'
 
 const fallbackResources = [
   { label: 'FAQ', to: '/faq' },
@@ -205,7 +206,7 @@ function Footer() {
               <span className="w-1/3 bg-white" />
               <span className="w-1/3 bg-green-600" />
             </span>
-            <span>NGN ₦</span>
+            <span>{shopCurrency()} {currencySymbol()}</span>
             <ChevronDownIcon className="h-3 w-3" />
           </button>
 

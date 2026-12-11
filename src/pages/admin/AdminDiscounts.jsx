@@ -14,6 +14,8 @@ import {
   EyeSlashIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
+import { formatMoney } from '../../utils/money'
+import { currencySymbol } from '../../utils/money'
 
 const emptyForm = {
   id: null,
@@ -227,12 +229,12 @@ function AdminDiscounts() {
                           <p className="font-medium">
                             {d.discountType === 'percent'
                               ? `${d.value}%`
-                              : `₦${d.value.toLocaleString()}`}
+                              : `${formatMoney(d.value)}`}
                           </p>
                           <p className="text-xs text-gray-500">
-                            {d.minOrder > 0 && `Min ₦${d.minOrder.toLocaleString()}`}
+                            {d.minOrder > 0 && `Min ${formatMoney(d.minOrder)}`}
                             {d.minOrder > 0 && d.maxDiscount > 0 && ' · '}
-                            {d.maxDiscount > 0 && `Max ₦${d.maxDiscount.toLocaleString()}`}
+                            {d.maxDiscount > 0 && `Max ${formatMoney(d.maxDiscount)}`}
                           </p>
                         </td>
                         <td className="p-3 whitespace-nowrap">
@@ -341,14 +343,14 @@ function AdminDiscounts() {
                     checked={form.discountType === 'fixed'}
                     onChange={() => setField('discountType', 'fixed')}
                   />
-                  Fixed amount (₦)
+                  Fixed amount ({currencySymbol()})
                 </label>
               </div>
             </div>
 
             <Field
               label={form.discountType === 'percent' ? 'Percentage off' : 'Naira off'}
-              hint={form.discountType === 'percent' ? 'e.g. 10 for 10% off.' : 'e.g. 2000 for ₦2,000 off.'}
+              hint={form.discountType === 'percent' ? 'e.g. 10 for 10% off.' : `e.g. 2000 for ${formatMoney(2000)} off.`}
             >
               <input
                 type="number"
@@ -360,7 +362,7 @@ function AdminDiscounts() {
               />
             </Field>
 
-            <Field label="Minimum order (₦)" hint="Leave empty for no minimum.">
+            <Field label={`Minimum order (${currencySymbol()})`} hint="Leave empty for no minimum.">
               <input
                 type="number"
                 min="0"
@@ -372,7 +374,7 @@ function AdminDiscounts() {
 
             {form.discountType === 'percent' && (
               <Field
-                label="Most it can take off (₦)"
+                label={`Most it can take off (${currencySymbol()})`}
                 hint="Optional cap, so a big order can't get a huge discount."
               >
                 <input

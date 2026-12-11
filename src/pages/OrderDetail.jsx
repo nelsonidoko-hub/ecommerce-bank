@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../hooks/useSettings'
 import { getOrderById, cancelOrder } from '../services/orderService'
-import { initializePayment } from '../services/paymentService'
+import { initializePayment, startStripeCheckout } from '../services/paymentService'
 import { STATUS_LABELS, STATUS_COLORS, TIMELINE, TIMELINE_LABELS, orderRef } from '../utils/orderStatus'
+import { formatMoney } from '../utils/money'
+import { transferRows, transferTitle } from '../utils/transferDetails'
 
 // For pickup orders the "shipped" and "delivered" steps mean something different
 const PICKUP_LABELS = { shipped: 'Ready for pickup', delivered: 'Collected' }
@@ -39,6 +41,12 @@ function OrderDetail() {
     setPaying(true)
     setError('')
     try {
+      if (order.paymentMethod === 'stripe') {
+        // the shop takes cards with Stripe
+        const session = await startStripeCheckout(order._id, user.token)
+        window.location.href = session.url
+        return
+      }
       const payment = await initializePayment(order._id, user.token)
       window.location.href = payment.data.authorization_url
     } catch (err) {
@@ -108,23 +116,32 @@ function OrderDetail() {
 
       {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
+      {/* A bank payment through Stripe (US ACH, European SEPA) that is still clearing */}
+      {order.paymentProcessing && !order.isPaid && order.status === 'pending' && (
+        <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">Your bank payment is on its way</p>
+          <p className="mt-1">
+            It usually takes 3 to 5 business days to clear. Your order is kept for you, and we'll email you as soon as the payment is confirmed.
+          </p>
+        </div>
+      )}
+
       {/* Bank transfer: how to pay, until the shop confirms it */}
       {order.paymentMethod === 'transfer' && order.status === 'pending' && !order.isPaid && (
         <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm">
-          <p className="font-semibold text-gray-900">Pay by bank transfer</p>
+          <p className="font-semibold text-gray-900">Pay by {transferTitle(settings.bankTransfer).replace(/^Bank transfer/, 'bank transfer')}</p>
           <p className="mt-1 text-gray-700">
-            Transfer <b>₦{Number(order.totalPrice).toLocaleString('en-NG')}</b> to the account below
+            Send <b>{formatMoney(order.totalPrice, order.currency)}</b> using the details below
             {order.expiresAt && ` before ${new Date(order.expiresAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`}. We'll confirm it and email you.
           </p>
+          {/* In the words of the shop's country (routing number, sort code, IBAN), plus Zelle / Venmo / Cash App */}
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-            <dt className="text-gray-500">Bank</dt>
-            <dd className="font-semibold">{settings.bankTransfer?.bankName}</dd>
-            <dt className="text-gray-500">Account number</dt>
-            <dd className="font-semibold tracking-wider">{settings.bankTransfer?.accountNumber}</dd>
-            <dt className="text-gray-500">Account name</dt>
-            <dd className="font-semibold">{settings.bankTransfer?.accountName}</dd>
-            <dt className="text-gray-500">Narration</dt>
-            <dd className="font-semibold">{order.orderNumber || order._id.slice(-8).toUpperCase()}</dd>
+            {transferRows(settings.bankTransfer, order.currency || 'NGN', order.orderNumber || order._id.slice(-8).toUpperCase()).map(([label, value]) => (
+              <Fragment key={label}>
+                <dt className="text-gray-500">{label}</dt>
+                <dd className="font-semibold break-all">{value}</dd>
+              </Fragment>
+            ))}
           </dl>
           {settings.bankTransfer?.note && <p className="mt-3 text-gray-700">{settings.bankTransfer.note}</p>}
           <button onClick={handleCancel} disabled={paying} className="mt-3 rounded-md border bg-white px-4 py-2 text-sm disabled:opacity-50">
@@ -135,7 +152,7 @@ function OrderDetail() {
       {order.paymentMethod === 'delivery' && !order.isPaid && order.status !== 'cancelled' && (
         <div className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-gray-800">
           <p className="font-semibold text-gray-900">{order.deliveryMethod === 'pickup' ? 'Pay when you collect' : 'Pay on delivery'}</p>
-          <p className="mt-1">You'll pay <b>₦{Number(order.totalPrice).toLocaleString('en-NG')}</b> when your order {order.deliveryMethod === 'pickup' ? 'is collected' : 'arrives'}.</p>
+          <p className="mt-1">You'll pay <b>{formatMoney(order.totalPrice, order.currency)}</b> when your order {order.deliveryMethod === 'pickup' ? 'is collected' : 'arrives'}.</p>
           {settings.payOnDelivery?.note && <p className="mt-1">{settings.payOnDelivery.note}</p>}
           {order.status === 'pending' && (
             <button onClick={handleCancel} disabled={paying} className="mt-3 rounded-md border bg-white px-4 py-2 text-sm disabled:opacity-50">
@@ -145,7 +162,7 @@ function OrderDetail() {
         </div>
       )}
 
-      {order.status === 'pending' && !order.isPaid && (!order.paymentMethod || order.paymentMethod === 'paystack') && (
+      {order.status === 'pending' && !order.isPaid && !order.paymentProcessing && (!order.paymentMethod || order.paymentMethod === 'paystack' || order.paymentMethod === 'stripe') && (
         <div className="border border-yellow-200 bg-yellow-50 rounded-lg p-4 mb-6">
           <p className="text-sm mb-3">
             This order is waiting for payment.
@@ -234,9 +251,9 @@ function OrderDetail() {
             <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded" />
             <div className="flex-1 text-sm">
               <p>{item.name} ({item.size})</p>
-              <p className="text-gray-500">Qty {item.quantity} × ₦{item.price.toLocaleString()}</p>
+              <p className="text-gray-500">Qty {item.quantity} × {formatMoney(item.price, order.currency)}</p>
             </div>
-            <p className="text-sm font-medium">₦{(item.price * item.quantity).toLocaleString()}</p>
+            <p className="text-sm font-medium">{formatMoney(item.price * item.quantity, order.currency)}</p>
           </div>
         ))}
       </div>
@@ -246,25 +263,25 @@ function OrderDetail() {
           <>
             <SummaryRow
               label="Subtotal"
-              value={`₦${order.subtotal.toLocaleString()}`}
+              value={`${formatMoney(order.subtotal, order.currency)}`}
               className="text-gray-600"
             />
             {order.discountAmount > 0 && (
               <SummaryRow
                 label={`Discount${order.discountCode ? ` (${order.discountCode})` : ''}`}
-                value={`-₦${order.discountAmount.toLocaleString()}`}
+                value={`-${formatMoney(order.discountAmount, order.currency)}`}
                 className="text-green-700"
               />
             )}
             <SummaryRow
               label={isPickup ? 'Pickup' : 'Delivery'}
-              value={order.shippingCost > 0 ? `₦${order.shippingCost.toLocaleString()}` : 'Free'}
+              value={order.shippingCost > 0 ? `${formatMoney(order.shippingCost, order.currency)}` : 'Free'}
               className="text-gray-600"
             />
             {order.taxAmount > 0 && (
               <SummaryRow
                 label="Tax"
-                value={`₦${order.taxAmount.toLocaleString()}`}
+                value={`${formatMoney(order.taxAmount, order.currency)}`}
                 className="text-gray-600"
               />
             )}
@@ -272,7 +289,7 @@ function OrderDetail() {
         )}
         <div className="flex justify-between font-bold text-base pt-1">
           <span>Total</span>
-          <span>₦{order.totalPrice.toLocaleString()}</span>
+          <span>{formatMoney(order.totalPrice, order.currency)}</span>
         </div>
       </div>
 
@@ -287,7 +304,7 @@ function OrderDetail() {
         ) : (
           <>
             <h3 className="font-semibold text-gray-900 mb-1">Delivering to</h3>
-            <p>{[address.address, address.city].filter(Boolean).join(', ')}</p>
+            <p>{[address.address, address.city, address.state, address.postalCode, address.country].filter(Boolean).join(', ')}</p>
             <p>{address.phone}</p>
           </>
         )}

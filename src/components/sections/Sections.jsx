@@ -7,6 +7,7 @@ import FeaturedCollection from '../FeaturedCollection'
 import { placeholderPicture } from '../../utils/placeholderPicture'
 import { isExternal } from '../../utils/sections'
 import { useStoreTheme } from '../../hooks/useStoreTheme'
+import { formatMoney } from '../../utils/money'
 
 // One component per homepage section type. They only read their own `data`
 // (checked on the server) and the products Home loaded for them. All text is
@@ -80,7 +81,7 @@ function ProductCarousel({ products }) {
   )
 }
 
-const naira = (n) => `₦${Number(n || 0).toLocaleString('en-NG')}`
+const naira = (n) => formatMoney(n)
 
 // Spotlight row: the first product big, the next four beside it
 function SpotlightRow({ products }) {

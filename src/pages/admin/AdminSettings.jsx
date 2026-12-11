@@ -16,6 +16,9 @@ import {
 import { uploadImage } from '../../services/uploadService'
 import { storedUser } from '../../utils/storeContext'
 import { DAY_ORDER, DAY_NAMES, getOpenStatus } from '../../utils/openingHours'
+import { currencySymbol, CURRENCIES, PAYSTACK_CURRENCIES } from '../../utils/money'
+import { countryChoices } from '../../utils/countries'
+import { bankCodeLabel } from '../../utils/transferDetails'
 
 const TIMEZONES = ['Africa/Lagos', 'Africa/Accra', 'Africa/Nairobi', 'Africa/Johannesburg', 'Europe/London', 'UTC']
 
@@ -206,6 +209,8 @@ export function OpeningHoursCard({ hours, onChange }) {
 function AdminSettings() {
   const { user } = useAuth()
   const [form, setForm] = useState(null)
+  // the currency as saved, to warn before it changes
+  const [savedCurrency, setSavedCurrency] = useState('NGN')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -213,7 +218,10 @@ function AdminSettings() {
 
   useEffect(() => {
     getSettings()
-      .then((data) => setForm(data))
+      .then((data) => {
+        setForm(data)
+        setSavedCurrency(data.currency)
+      })
       .catch((err) => {
         console.error(err)
         setError(err.response?.data?.message || 'Could not load settings')
@@ -240,6 +248,7 @@ function AdminSettings() {
     try {
       const updated = await updateSettings(form, user.token)
       setForm(updated)
+      setSavedCurrency(updated.currency)
       setCachedSettings(updated)
       setSaved(true)
     } catch (err) {
@@ -328,14 +337,41 @@ function AdminSettings() {
                 onChange={(e) => setNested('address', 'state', e.target.value)}
               />
             </Field>
-            <Field label="Country">
-              <input
+            <Field label="Country" hint="Deliveries to other countries use the international rate below.">
+              <select
                 className={inputClass}
-                value={form.address.country}
+                value={form.address.country || 'Nigeria'}
                 onChange={(e) => setNested('address', 'country', e.target.value)}
-              />
+              >
+                {countryChoices(form.address.country || 'Nigeria').map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </Field>
           </div>
+        </Card>
+
+        <Card
+          icon={BanknotesIcon}
+          title="Currency"
+          description="Every price in your shop, and every order and payment, is in this currency. Set your product prices in it too."
+        >
+          <Field label="Shop currency" hint={PAYSTACK_CURRENCIES.includes(form.currency || 'NGN') ? 'Paystack and Stripe can both take this currency.' : 'Only Stripe takes this currency: choose Stripe in Payments first.'}>
+            <select className={inputClass} value={form.currency || 'NGN'} onChange={(e) => setTop('currency', e.target.value)}>
+              {Object.entries(CURRENCIES).map(([code, c]) => (
+                <option key={code} value={code}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {(form.currency || 'NGN') !== (savedCurrency || 'NGN') && (
+            <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              Changing the currency doesn't convert your prices. After saving, check each product's price, your delivery fees and your discount amounts.
+            </p>
+          )}
         </Card>
 
         <SearchCard seo={{ title: '', description: '', image: '', googleVerification: '', ...(form.seo || {}) }} storeName={form.storeName} onChange={(field, value) => setNested('seo', field, value)} />
@@ -377,27 +413,51 @@ function AdminSettings() {
           description="These are applied on the server when an order is placed, so customers always pay exactly what checkout shows."
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Field label="Delivery fee (₦)" hint="Charged on every delivery order.">
+            <Field label={`Delivery fee (${currencySymbol(form.currency)})`} hint="Charged on every delivery order in your own country.">
               <input
                 type="number"
                 min="0"
+                step="0.01"
                 className={inputClass}
                 value={form.shipping.flatRate}
                 onChange={(e) => setNested('shipping', 'flatRate', e.target.value)}
               />
             </Field>
             <Field
-              label="Free delivery from (₦)"
+              label={`Free delivery from (${currencySymbol(form.currency)})`}
               hint="Orders at or above this amount ship free. Use 0 to turn this off."
             >
               <input
                 type="number"
                 min="0"
+                step="0.01"
                 className={inputClass}
                 value={form.shipping.freeShippingThreshold}
                 onChange={(e) => setNested('shipping', 'freeShippingThreshold', e.target.value)}
               />
             </Field>
+            <Field label="Deliver to other countries" hint="Off: customers can only choose your own country at checkout.">
+              <label className="flex items-center gap-2 py-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.shipping.internationalEnabled)}
+                  onChange={(e) => setNested('shipping', 'internationalEnabled', e.target.checked)}
+                />
+                Yes, I ship abroad
+              </label>
+            </Field>
+            {form.shipping.internationalEnabled && (
+              <Field label={`International delivery fee (${currencySymbol(form.currency)})`} hint="Charged on every order delivered outside your country.">
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  className={inputClass}
+                  value={form.shipping.internationalRate ?? 0}
+                  onChange={(e) => setNested('shipping', 'internationalRate', e.target.value)}
+                />
+              </Field>
+            )}
             <Field label="Tax rate (%)" hint="Use 0 for no tax. Nigerian VAT is 7.5.">
               <input
                 type="number"
@@ -460,7 +520,7 @@ function AdminSettings() {
         <Card
           icon={BanknotesIcon}
           title="Other ways to pay"
-          description="Besides Paystack. Good while your Paystack account is waiting for activation, or for customers who prefer it. You confirm these payments yourself in Orders (Mark as paid)."
+          description="Besides card payments. Good while your Paystack or Stripe account is waiting for activation, or for customers who prefer it. You confirm these payments yourself in Orders (Mark as paid)."
         >
           <label className="flex items-center gap-2 text-sm text-gray-800 cursor-pointer">
             <input
@@ -469,7 +529,7 @@ function AdminSettings() {
               checked={Boolean(form.bankTransfer?.enabled)}
               onChange={(e) => setNested('bankTransfer', 'enabled', e.target.checked)}
             />
-            Bank transfer
+            {(form.currency || 'NGN') === 'NGN' ? 'Bank transfer' : 'Bank transfer, Zelle, Venmo or Cash App'}
           </label>
           {form.bankTransfer?.enabled && (
             <div className="flex flex-col gap-3">
@@ -477,18 +537,44 @@ function AdminSettings() {
                 <Field label="Bank name">
                   <input className={inputClass} placeholder="e.g. GTBank" value={form.bankTransfer?.bankName || ''} onChange={(e) => setNested('bankTransfer', 'bankName', e.target.value)} />
                 </Field>
-                <Field label="Account number" hint="10 digits">
-                  <input className={inputClass} inputMode="numeric" maxLength={10} value={form.bankTransfer?.accountNumber || ''} onChange={(e) => setNested('bankTransfer', 'accountNumber', e.target.value.replace(/\D/g, ''))} />
+                <Field label="Account number" hint={(form.currency || 'NGN') === 'NGN' ? '10 digits' : 'Account number or IBAN'}>
+                  <input
+                    className={inputClass}
+                    inputMode={(form.currency || 'NGN') === 'NGN' ? 'numeric' : 'text'}
+                    maxLength={(form.currency || 'NGN') === 'NGN' ? 10 : 40}
+                    value={form.bankTransfer?.accountNumber || ''}
+                    onChange={(e) => setNested('bankTransfer', 'accountNumber', (form.currency || 'NGN') === 'NGN' ? e.target.value.replace(/\D/g, '') : e.target.value)}
+                  />
                 </Field>
               </div>
               <Field label="Account name">
                 <input className={inputClass} value={form.bankTransfer?.accountName || ''} onChange={(e) => setNested('bankTransfer', 'accountName', e.target.value)} />
               </Field>
+              {(form.currency || 'NGN') !== 'NGN' && (
+                <Field label={`${bankCodeLabel(form.currency)} (optional)`} hint={{ USD: 'The 9-digit ABA routing number for transfers.', GBP: 'Six digits, e.g. 20-00-00.', EUR: 'Needed for transfers from outside your country.' }[form.currency] || 'For transfers from abroad.'}>
+                  <input className={inputClass} value={form.bankTransfer?.bankCode || ''} onChange={(e) => setNested('bankTransfer', 'bankCode', e.target.value)} />
+                </Field>
+              )}
+              <div className="rounded-lg border border-dashed p-3">
+                <p className="text-sm font-medium text-gray-800">Zelle, Venmo or Cash App (optional)</p>
+                <p className="mb-3 mt-0.5 text-xs text-gray-500">How most people in the US send money. Fill in any you use; you can use these without bank details.</p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Field label="Zelle (email or phone)">
+                    <input className={inputClass} value={form.bankTransfer?.zelle || ''} onChange={(e) => setNested('bankTransfer', 'zelle', e.target.value)} placeholder="pay@yourshop.com" />
+                  </Field>
+                  <Field label="Venmo">
+                    <input className={inputClass} value={form.bankTransfer?.venmo || ''} onChange={(e) => setNested('bankTransfer', 'venmo', e.target.value)} placeholder="@yourshop" />
+                  </Field>
+                  <Field label="Cash App">
+                    <input className={inputClass} value={form.bankTransfer?.cashApp || ''} onChange={(e) => setNested('bankTransfer', 'cashApp', e.target.value)} placeholder="$yourshop" />
+                  </Field>
+                </div>
+              </div>
               <Field label="Note for customers (optional)" hint="e.g. Send your receipt on WhatsApp to 0803...">
                 <input className={inputClass} value={form.bankTransfer?.note || ''} onChange={(e) => setNested('bankTransfer', 'note', e.target.value)} />
               </Field>
-              <Field label="Hold items for (hours)" hint="Unpaid transfer orders are cancelled after this and the items go back on sale. 1 to 72.">
-                <input type="number" min={1} max={72} className={inputClass} value={form.bankTransfer?.holdHours ?? 24} onChange={(e) => setNested('bankTransfer', 'holdHours', e.target.value)} />
+              <Field label="Hold items for (hours)" hint="Unpaid transfer orders are cancelled after this and the items go back on sale. 1 to 168 (a week, for transfers from abroad).">
+                <input type="number" min={1} max={168} className={inputClass} value={form.bankTransfer?.holdHours ?? 24} onChange={(e) => setNested('bankTransfer', 'holdHours', e.target.value)} />
               </Field>
             </div>
           )}
@@ -530,7 +616,7 @@ function AdminSettings() {
               className={inputClass}
               value={form.announcement.text}
               onChange={(e) => setNested('announcement', 'text', e.target.value)}
-              placeholder="Free delivery on orders over ₦50,000"
+              placeholder={`Free delivery on orders over ${currencySymbol(form.currency)}50,000`}
             />
           </Field>
           <Field label="Link (optional)" hint="e.g. /shop. Leave empty for no link.">

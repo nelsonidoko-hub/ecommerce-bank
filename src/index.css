@@ -90,3 +90,13 @@
 /* Demo shops have a bar at the bottom: floating buttons sit above it */
 .has-demo-bar .sf-float { bottom: 6.5rem; }
 @media (min-width: 640px) { .has-demo-bar .sf-float { bottom: 4.5rem; } }
+
+/* Bright template: the strip of promises slides sideways (still if motion is off) */
+@keyframes sf-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.sf-marquee { animation: sf-marquee 30s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sf-marquee { animation: none; }
+}

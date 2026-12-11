@@ -6,6 +6,7 @@ import {
 } from '../../services/bookingService'
 import { uploadImage } from '../../services/uploadService'
 import { addDays, clock, longDate, minutes, naira, STATUS } from '../../utils/bookingFormat'
+import { currencySymbol } from '../../utils/money'
 
 const inputClass = 'border rounded-md p-2 w-full text-sm'
 const errorOf = (e, fallback) => e.response?.data?.message || fallback
@@ -241,7 +242,7 @@ function ServicesTab({ token, services, reload }) {
         {seats && (
           <Field label="Biggest group per booking" id="sv-party"><input id="sv-party" type="number" min={1} max={500} className={inputClass} value={form.maxParty} onChange={(e) => setForm({ ...form, maxParty: e.target.value })} /></Field>
         )}
-        <Field label="Price in ₦ (0 = don't show)" id="sv-price"><input id="sv-price" type="number" min={0} className={inputClass} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></Field>
+        <Field label={`Price in ${currencySymbol()} (0 = don't show)`} id="sv-price"><input id="sv-price" type="number" min={0} className={inputClass} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></Field>
         <Field label="Price note (optional)" id="sv-pnote"><input id="sv-pnote" maxLength={40} className={inputClass} value={form.priceNote} onChange={(e) => setForm({ ...form, priceNote: e.target.value })} placeholder={seats ? 'per person' : 'from'} /></Field>
         <Field label="Shared calendar (optional)" id="sv-res" hint="Services with the same name here can't overlap, e.g. 'Nail desk' for manicure and pedicure done by one person.">
           <input id="sv-res" maxLength={60} className={inputClass} value={form.resource} onChange={(e) => setForm({ ...form, resource: e.target.value })} />

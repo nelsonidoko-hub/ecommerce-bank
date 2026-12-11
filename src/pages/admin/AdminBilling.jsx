@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CheckIcon, CreditCardIcon } from '@heroicons/react/24/outline'
 import { getBilling, startCheckout, confirmPayment, changePlan, setAutoRenew } from '../../services/billingService'
+import { formatMoney } from '../../utils/money'
 import { loadStoreStatus } from '../../hooks/useStoreStatus'
 
-const naira = (n) => `₦${Number(n || 0).toLocaleString('en-NG')}`
+// Plan prices in naira, or in US dollars for merchants abroad
+const naira = (n, currency = 'NGN') => formatMoney(n, currency)
 const day = (d) => (d ? new Date(d).toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 const message = (err, fallback) => err?.response?.data?.message || fallback
 
@@ -18,7 +20,7 @@ const STATE = {
 }
 const FEATURES = {
   free: ['FREE_LIMIT', '5 starter templates', 'Orders, customers, payments', 'Your shop address', '"Built with EhiStore" in the footer'],
-  basic: ['All templates and the builder', 'LIMIT', 'Newsletter and bookings', 'Your shop address', 'No platform branding'],
+  basic: ['All templates and the builder', 'LIMIT', 'Listed in the Market Square', 'Newsletter and bookings', 'No platform branding'],
   pro: ['Everything in Basic', 'Unlimited products', 'Your own .com address', 'Staff accounts', 'Save your own templates', 'No platform branding'],
 }
 
@@ -38,6 +40,8 @@ function AdminBilling() {
   const [params, setParams] = useSearchParams()
   const [b, setB] = useState(null)
   const [busy, setBusy] = useState('')
+  // Pay in naira or dollars (dollars only when the platform has set dollar prices)
+  const [payIn, setPayIn] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const confirmed = useRef(false)
@@ -69,7 +73,7 @@ function AdminBilling() {
     setBusy(plan)
     setError('')
     try {
-      const { url } = await startCheckout(plan)
+      const { url } = await startCheckout(plan, currency)
       window.location.assign(url)
     } catch (err) {
       setError(message(err, 'Could not start the payment.'))
@@ -95,6 +99,9 @@ function AdminBilling() {
   if (!b) return <p className="p-2 text-sm text-gray-500">{error || (busy === 'confirm' ? 'Confirming your payment…' : 'Loading billing…')}</p>
 
   const [label, chip] = STATE[b.state] || STATE.draft
+  const currency = b.usdPrices ? payIn || b.billingCurrency || 'NGN' : 'NGN'
+  const priceOf = (plan) => (currency === 'USD' ? b.usdPrices[plan] : b.prices[plan])
+  const upgradeQuote = currency === 'USD' ? b.upgradeQuoteUsd : b.upgradeQuote
 
   function planButton(plan) {
     const base = 'w-full rounded-md px-4 py-2.5 text-sm font-semibold disabled:opacity-50'
@@ -113,7 +120,7 @@ function AdminBilling() {
       case 'upgrade':
         return (
           <button type="button" disabled={Boolean(busy)} onClick={() => pay('pro')} className={`${base} bg-blue-600 text-white hover:bg-blue-700`}>
-            {busy === 'pro' ? 'Opening Paystack…' : `Upgrade now: pay ${naira(b.upgradeQuote)}`}
+            {busy === 'pro' ? 'Opening Paystack…' : `Upgrade now: pay ${naira(upgradeQuote, currency)}`}
           </button>
         )
       case 'switching':
@@ -127,7 +134,7 @@ function AdminBilling() {
       default:
         return (
           <button type="button" disabled={Boolean(busy)} onClick={() => pay(plan)} className={`${base} ${plan === 'pro' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-900 text-white hover:bg-gray-800'}`}>
-            {busy === plan ? 'Opening Paystack…' : `Choose ${name}: ${naira(b.prices[plan])}/month`}
+            {busy === plan ? 'Opening Paystack…' : `Choose ${name}: ${naira(priceOf(plan), currency)}/month`}
           </button>
         )
     }
@@ -138,6 +145,24 @@ function AdminBilling() {
       <div>
         <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Billing</h1>
         <p className="mt-1 text-sm text-gray-500">Your plan for keeping the shop open. Paid by card through Paystack.</p>
+        {b.usdPrices && (
+          <div className="mt-3 inline-flex rounded-lg border bg-white p-1 text-sm" role="group" aria-label="Pay in">
+            {[
+              ['NGN', 'Pay in naira (₦)'],
+              ['USD', 'Pay in US dollars ($)'],
+            ].map(([code, text]) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setPayIn(code)}
+                aria-pressed={currency === code}
+                className={`rounded-md px-3 py-1.5 font-medium ${currency === code ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'}`}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {notice && <p className="rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
@@ -209,7 +234,7 @@ function AdminBilling() {
           <div key={plan} className={`flex flex-col rounded-xl border bg-white p-5 ${b.plan === plan && b.effectivePlan !== 'free' ? 'border-blue-600' : 'border-gray-200'}`}>
             <h2 className="text-lg font-bold text-gray-900">{plan === 'pro' ? 'Pro' : 'Basic'}</h2>
             <p className="mt-1">
-              <span className="text-2xl font-bold text-gray-900">{naira(b.prices[plan])}</span>
+              <span className="text-2xl font-bold text-gray-900">{naira(priceOf(plan), currency)}</span>
               <span className="text-sm text-gray-500"> / month</span>
             </p>
             <ul className="mt-4 flex-1 space-y-1.5">
@@ -249,7 +274,7 @@ function AdminBilling() {
                       {p.kind === 'upgrade' ? 'Upgrade to Pro' : `${p.plan === 'pro' ? 'Pro' : 'Basic'}, 1 month`}
                       {p.kind === 'renewal' && <span className="text-gray-400"> (automatic)</span>}
                     </td>
-                    <td className="px-5 py-2.5 text-gray-900">{naira(p.amount)}</td>
+                    <td className="px-5 py-2.5 text-gray-900">{naira(p.amount, p.currency)}</td>
                     <td className="px-5 py-2.5">
                       {p.status === 'paid' ? (
                         <span className="text-green-700">Paid</span>

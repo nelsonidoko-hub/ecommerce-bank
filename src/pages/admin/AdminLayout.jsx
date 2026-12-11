@@ -30,6 +30,8 @@ import {
   BuildingStorefrontIcon,
 } from '@heroicons/react/24/outline'
 import SetupBar from '../../components/admin/SetupBar'
+import { useSettings } from '../../hooks/useSettings'
+import InstallPrompt from '../../components/InstallPrompt'
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/admin', icon: Squares2X2Icon, end: true },
@@ -78,6 +80,8 @@ export function BillingBanner({ manage }) {
 
 function AdminLayout() {
   const storeStatus = useStoreStatus()
+  // Loads the shop's settings, so every admin page shows prices in its currency
+  const { settings: shopSettings } = useSettings()
   const { user, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -186,6 +190,8 @@ function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-[#F6F5FA] font-ui">
+      {/* Merchants can install their admin as an app on their phone */}
+      <InstallPrompt admin name={shopSettings?.storeName || 'shop'} />
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-ink lg:flex">
         {SidebarContent}

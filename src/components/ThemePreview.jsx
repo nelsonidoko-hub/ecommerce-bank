@@ -86,6 +86,102 @@ function ThemePreview({ theme, compact = false }) {
   const nav = ['centered', 'search'].includes(layout.nav) ? layout.nav : 'standard'
   const home = layout.home
 
+  // The four other service looks: a mini drawing of each one's homepage
+  const sm = (big, small) => (compact ? small : big)
+  if (home === 'noir') {
+    return (
+      <div className={`${themeClasses(resolved)} ${text} pointer-events-none select-none overflow-hidden bg-[#0f0e0c] text-[#f4efe6]`} style={style} aria-hidden="true">
+        <div className={`flex items-center justify-between border-b border-[#c8a96a]/30 ${pad}`}>
+          <span className="font-poppins">YOUR STORE</span>
+          <span className={`border border-[#c8a96a] text-[#c8a96a] ${sm('px-3 py-1', 'px-1 text-[6px]')}`}>BOOK</span>
+        </div>
+        <div className={`text-center ${sm('px-6 py-12', 'px-2 py-5')}`} style={photos.hero ? { ...photoStyle(photos.hero), boxShadow: 'inset 0 0 0 999px rgba(0,0,0,0.6)' } : undefined}>
+          <p className={`text-[#c8a96a] ${sm('text-[10px] tracking-[0.3em]', 'text-[5px]')}`}>STUDIO</p>
+          <h2 className={`font-poppins ${headline}`}>{set.banner}</h2>
+          <span className={`mx-auto mt-2 block h-px bg-[#c8a96a] ${sm('w-12', 'w-5')}`} />
+        </div>
+        <div className={`grid grid-cols-3 gap-px bg-[#c8a96a]/30 ${sm('m-5', 'm-2')}`}>
+          {products.slice(0, 3).map((p) => (
+            <div key={p.name} className={`bg-[#161411] ${sm('p-3', 'p-1')}`}>
+              <p className="truncate font-poppins">{p.name}</p>
+              <p className="text-[#c8a96a]">{p.price}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  if (home === 'firm') {
+    return (
+      <div className={`${themeClasses(resolved)} ${text} pointer-events-none select-none overflow-hidden border border-gray-200 bg-white text-gray-900`} style={style} aria-hidden="true">
+        <div className={`flex items-center justify-between border-b border-gray-200 ${pad}`}>
+          <span className="font-poppins font-bold">YOUR STORE</span>
+          <span className={`rounded bg-blue-600 font-semibold text-white ${sm('px-3 py-1', 'px-1 text-[6px]')}`}>Proposal</span>
+        </div>
+        <div className={`grid grid-cols-2 items-center gap-2 bg-gray-50 ${sm('p-6', 'p-2')}`}>
+          <div>
+            <h2 className={`font-poppins font-bold leading-tight ${headline}`}>{set.banner}</h2>
+            <p className={`mt-1 text-blue-600 ${sm('', 'text-[6px]')}`}>✓ On time ✓ Insured</p>
+          </div>
+          <div className={`rounded-md ${sm('h-24', 'h-10')}`} style={photos.hero ? photoStyle(photos.hero) : pictureStyle} />
+        </div>
+        <div className={`grid grid-cols-3 gap-2 ${sm('p-5', 'p-2')}`}>
+          {products.slice(0, 3).map((p, i) => (
+            <div key={p.name} className={`rounded-md ${i === 1 ? 'ring-2 ring-blue-600' : 'ring-1 ring-gray-200'} ${sm('p-3', 'p-1')}`}>
+              <p className="truncate font-semibold">{p.name}</p>
+              <p className="font-bold">{p.price}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  if (home === 'gentle') {
+    return (
+      <div className={`${themeClasses(resolved)} ${text} pointer-events-none select-none overflow-hidden bg-white text-gray-900`} style={style} aria-hidden="true">
+        <div className={`flex items-center justify-between ${pad}`}>
+          <span className="font-poppins font-semibold">YOUR STORE</span>
+          <span className={`rounded-full bg-blue-600 text-white ${sm('px-3 py-1', 'px-1 text-[6px]')}`}>Book</span>
+        </div>
+        <div className={`flex items-center gap-2 bg-blue-50 ${sm('p-6', 'p-2')}`}>
+          <h2 className={`flex-1 font-poppins font-semibold leading-tight ${headline}`}>{set.banner}</h2>
+          <div className={`rounded-full ${sm('h-20 w-20', 'h-9 w-9')}`} style={photos.hero ? photoStyle(photos.hero) : pictureStyle} />
+        </div>
+        <div className={`grid grid-cols-3 gap-2 ${sm('p-5', 'p-2')}`}>
+          {products.slice(0, 3).map((p, i) => (
+            <div key={p.name} className={`rounded-2xl text-center ${['bg-blue-50', 'bg-amber-50', 'bg-emerald-50'][i]} ${sm('p-3', 'p-1')}`}>
+              <p className="truncate font-semibold">{p.name}</p>
+              <p>{p.price}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  if (home === 'bright') {
+    return (
+      <div className={`${themeClasses(resolved)} ${text} pointer-events-none select-none overflow-hidden border-2 border-gray-900 bg-white text-gray-900`} style={style} aria-hidden="true">
+        <div className={`flex items-center justify-between border-b-2 border-gray-900 ${pad}`}>
+          <span className="font-poppins uppercase">YOUR STORE</span>
+          <span className={`border-2 border-gray-900 bg-[#FDE047] font-bold ${sm('px-2 py-0.5', 'px-1 text-[6px]')}`}>QUOTE</span>
+        </div>
+        <div className={`grid grid-cols-2 items-center gap-2 ${sm('p-5', 'p-2')}`}>
+          <h2 className={`font-poppins uppercase leading-none ${headline}`}>{set.banner}</h2>
+          <div className={`border-2 border-gray-900 ${sm('h-24 shadow-[4px_4px_0_0_#111]', 'h-10 shadow-[2px_2px_0_0_#111]')}`} style={photos.hero ? photoStyle(photos.hero) : pictureStyle} />
+        </div>
+        <div className={`bg-gray-900 font-poppins uppercase text-white ${sm('px-5 py-1.5', 'px-2 py-0.5 text-[6px]')}`}>Vetted ✦ Insured ✦ Same week</div>
+        <div className={`grid grid-cols-3 gap-2 bg-[#FDE047] ${sm('p-5', 'p-2')}`}>
+          {products.slice(0, 3).map((p) => (
+            <div key={p.name} className={`border-2 border-gray-900 bg-white ${sm('p-2', 'p-1')}`}>
+              <p className="truncate font-poppins uppercase">{p.name}</p>
+              <p className="font-bold">{p.price}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   // The Services homepage (storefront/packs/services): its own menu, a dark
   // full-width banner, a promises strip and package cards
   if (home === 'services') {
